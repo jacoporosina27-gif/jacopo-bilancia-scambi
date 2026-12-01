@@ -2,7 +2,7 @@ import { setSettings, setState, useApp, useDerived } from '../store';
 import { defaultSettings, REL_DEFAULT } from '../model/model';
 import type { Settings } from '../model/types';
 
-type NumKey = Exclude<keyof Settings, 'rel'>;
+type NumKey = Exclude<keyof Settings, 'rel' | 'modOn'>;
 const SLIDERS: [NumKey, string, number, number, number, string?][] = [
   ['N', 'Stagioni considerate', 2, 6, 1],
   ['w0', 'Quota di stagione ancora da giocare', 0.2, 1, 0.05, '(38 − giornate giocate) / 38'],
@@ -14,6 +14,7 @@ const SLIDERS: [NumKey, string, number, number, number, string?][] = [
   ['al', 'Peso statistiche (titolarità × fantamedia)', 0, 1, 0.05],
   ['dq', 'Qualità del draft rispetto agli svincolati di oggi', 0.5, 1.5, 0.05],
   ['gkShift', 'Portieri: curva età spostata di (anni)', 0, 3, 1, 'i portieri calano più tardi; 0 = come gli altri'],
+  ['KM', 'Modificatore difesa: punti per +1 di media voto', 0, 30, 1, 'bonus = KM × titolarità × (media voto stimata − 6), ×0,75 per i difensori'],
 ];
 
 export function WeightsPanel({ compact = false }: { compact?: boolean }) {
@@ -31,6 +32,10 @@ export function WeightsPanel({ compact = false }: { compact?: boolean }) {
           </div>
         ))}
       </div>
+      <label className="chk">
+        <input type="checkbox" checked={S.modOn} onChange={(e) => setSettings({ modOn: e.target.checked })} />
+        Modificatore difesa nel valore di portieri e difensori
+      </label>
       <p className="hint">
         Sconto: quanto conta una stagione futura rispetto a quella in corso, per la squadra che <b>riceve</b>.
         Più basso se vuole vincere subito, più alto se ricostruisce.

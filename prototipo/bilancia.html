@@ -70,6 +70,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
  <div class="tot r"><div class="lab" id="lb">Squadra B cede</div><div class="big" id="vb">0</div></div>
  <div class="beam" aria-hidden="true"><div class="rail"></div><div class="zone"></div><div class="needle" id="ndl" style="left:50%"></div></div>
  <div class="verd" id="verd">Aggiungi giocatori, pick o crediti a ciascuna parte</div>
+ <div class="row" style="grid-column:1/-1;flex-wrap:wrap"><button id="apply" style="flex:0 0 auto;background:var(--acc);border-color:var(--acc);color:#fff">Applica scambio alle rose</button><button id="undo" style="flex:0 0 auto" hidden>Annulla ultimo scambio</button><button id="reset" style="flex:0 0 auto;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">Ripristina rose originali</button><span id="amsg" style="color:#cfe6da;font-size:14px;align-self:center"></span></div>
 </div></div></section>
 
 <section class="band"><div class="wrap cols" id="sides"></div></section>
@@ -104,6 +105,9 @@ const FB={P:5,D:6,C:6.2,A:6.5},FA={P:[15.7,4],D:[14.2,4.85],C:[17.2,5],A:[14.1,4
 function stat(p,inj){const g=Math.max(1,p.g-(inj||0)),L=.35;let tit,num,den;if(p.ppv>0){const w=L*p.ppv*g/38;tit=(p.pv+w)/(g+L*g);num=p.pv*p.fm+w*p.pfm;den=p.pv+w}else{tit=(p.pv+3)/(g+6);num=p.pv*p.fm;den=p.pv}
  tit=Math.min(1,tit);const fmb=(num+4*FB[p.ru])/(den+4),[a,b]=FA[p.ru];return{tit,fmb,qs:a*tit*Math.max(0,fmb-b)}}
 const byN=new Map(P.map(p=>[p.n,p]));
+let OV={};try{OV=JSON.parse(localStorage.getItem('bilOwn'))||{}}catch(e){}
+for(const[n,t]of Object.entries(OV)){const p=byN.get(n);if(p)p.own=t}
+let UNDO=null;const saveOv=()=>{try{localStorage.setItem('bilOwn',JSON.stringify(OV))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SQ=[...new Set(P.map(p=>p.sq))].sort();
 const RELDEF={Venezia:.45,Parma:.4,Sassuolo:.35,Udinese:.35,Fiorentina:.3,Lecce:.25,Monza:.25,Torino:.12,Cagliari:.08,Genoa:.08,Frosinone:.05,Atalanta:.03,Bologna:.03,Napoli:.02,Juventus:.01};
@@ -167,6 +171,16 @@ document.addEventListener('change',e=>{const el=e.target;if(el.id==='rs')renderR
  else if(el.dataset.l!=null&&el.dataset.k){T[el.dataset.k].it[+el.dataset.l].loan=el.checked;render()}
  else if(el.dataset.inj!=null){T[el.dataset.k].it[+el.dataset.inj].inj=Math.max(0,+el.value||0);render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ const msg=t=>document.getElementById('amsg').textContent=t;
+ if(b.id==='apply'){const ga=T.A.it.filter(i=>i.t==='g'),gb=T.B.it.filter(i=>i.t==='g');if(!ga.length&&!gb.length){msg('Nessun giocatore da spostare');return}
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confermi? Clic di nuovo';return}b.dataset.c='';b.textContent='Applica scambio alle rose';
+  UNDO={ov:{...OV},T:JSON.parse(JSON.stringify(T)),own:ga.concat(gb).map(i=>[i.n,byN.get(i.n).own])};
+  for(const i of ga){OV[i.n]=T.B.team;byN.get(i.n).own=T.B.team}for(const i of gb){OV[i.n]=T.A.team;byN.get(i.n).own=T.A.team}
+  const np=T.A.it.length+T.B.it.length-ga.length-gb.length;T.A.it=[];T.B.it=[];saveOv();document.getElementById('undo').hidden=false;
+  msg(`Fatto: ${ga.length+gb.length} giocatori spostati`+(np?'. Pick e crediti non sono tracciati nelle rose.':''));render();return}
+ if(b.id==='undo'&&UNDO){OV=UNDO.ov;for(const[n,o]of UNDO.own)byN.get(n).own=o;Object.assign(T,UNDO.T);UNDO=null;saveOv();b.hidden=true;msg('Scambio annullato');render();return}
+ if(b.id==='reset'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sicuro? Clic di nuovo';return}b.dataset.c='';b.textContent='Ripristina rose originali';
+  for(const r of D.p){const p=byN.get(r[0]);if(p)p.own=r[6]}OV={};saveOv();msg('Rose riportate a quelle del file');render();return}
  if(b.dataset.r!=null){T[k].it.splice(+b.dataset.r,1);render()}
  else if(b.dataset.add==='g'){const v=document.getElementById('g'+k).value;if(v){T[k].it.push({t:'g',n:v,loan:false});render()}}
  else if(b.dataset.add==='p'){T[k].it.push({t:'p',n:+document.getElementById('p'+k).value});render()}

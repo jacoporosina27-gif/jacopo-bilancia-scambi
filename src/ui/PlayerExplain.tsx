@@ -21,6 +21,7 @@ export function PlayerExplain({ p, b, S }: { p: Player; b: Breakdown; S: Setting
       </div>
       <ul className="parts">
         <li><span>Rendimento in {S.N} stagioni</span><b>{f0(b.perf)}</b></li>
+        {b.modPart > 0.5 && <li><span>di cui modificatore difesa (media voto stimata {b.stat.mvb.toFixed(2)})</span><b>+{f0(b.modPart)}</b></li>}
         <li><span>Recupero quotazione FM se lascia la Serie A</span><b>{f0(b.exit)}</b></li>
         <li><span>Valore residuo oltre l'orizzonte</span><b>{f0(b.residual)}</b></li>
         <li className={atFloor ? 'hl' : ''}><span>Minimo garantito (svincolo a metà FM)</span><b>{f0(b.floor)}</b></li>

@@ -21,10 +21,14 @@ Devono usarla anche gli altri della lega: niente server, deve girare nel browser
 | File | Contenuto |
 |---|---|
 | `regolamento.md` | Regolamento della lega + chiarimenti dati in chat. È la fonte di verità per le regole. |
-| `dati/giocatori_serie_a_2026_27.csv` | Listone unificato (602 righe). Colonne: `nome` (formato FantaMaster, chiave usata nelle rose), `nome_completo` (Fantacalcio-Online), `squadra`, `ruolo` (P/D/C/A, da FantaMaster = ruoli ufficiali della lega), `trequartista` (SI/NO), `eta`, `quotazione` (Fantacalcio-Online, misura il rendimento), `quotazione_fantamaster` (valore di svincolo in crediti), `prestito`, `scadenza_contratto` (vuote), `note`. |
+| `CONTESTO_COMPLETO.md` | Tutto ciò che è emerso nelle analisi (regole, modificatore, statistiche, taratura, forza delle squadre, domande aperte). Leggilo per primo. |
+| `dati/dati_lega_completi.xlsx` | Tutti i dati in un unico Excel, un foglio per argomento (per consultazione; il codice usa i CSV). |
+| `dati/giocatori_serie_a_2026_27.csv` | Listone unificato (602 righe). Colonne: `nome` (formato FantaMaster, chiave usata nelle rose), `nome_completo` (Fantacalcio-Online), `squadra`, `ruolo` (P/D/C/A, da FantaMaster = ruoli ufficiali della lega), `trequartista` (SI/NO), `eta`, `quotazione` (Fantacalcio-Online, misura il rendimento), `quotazione_fantamaster` (valore di svincolo in crediti), `prestito`, `scadenza_contratto` (vuote), `note`, poi statistiche: `fantacalcio_id`, `pv_*`, `fm_*`, `mv_*`, `gol_2026_27`, `assist_2026_27`, `giornate_squadra`, e i valori stimati `titolarita_stimata`, `fm_stimata`, `mv_stimata`, `quotazione_da_statistiche` (per controllo: l'app li deve ricalcolare dai file sorgente). |
 | `dati/rose_lega.csv` | Rose attuali: `squadra_fanta`, `crediti_residui`, `nome`, `squadra_serie_a`, `ruolo`, `costo_asta`. Tutti i 300 nomi esistono nel listone (colonna `nome`). |
 | `dati/scambi_storici.json` | 6 scambi che la lega considera "tutto sommato corretti": servono per la pagina di taratura e per i test. |
 | `dati/fonti/` | File originali: `quotazioni_fantacalcio_online.xlsx` (listone con età), `quotazioni_fantamaster.pdf` (ruoli e quotazioni FantaMaster), `statistiche_fantacalcio_2026_27.xlsx` e `statistiche_fantacalcio_2025_26.xlsx` (statistiche stagionali Fantacalcio.it), `rose_lega.xlsx` (export dall'app della lega, un foglio per squadra, riga 1 = "NOME SQUADRA (X MILIONI)", riga 2 = intestazioni Nome/Squadra/Ruolo/Costo). Servono per scrivere gli importatori. |
+| `dati/classifica_lega.csv` | Classifica del campionato della lega dopo 10 giornate (punti, V/P/S, gol fatti/subiti, fantapunti totali, penalità). |
+| `riferimento/simulazione_classifica.py` | Simulazione di riferimento (Python) della classifica finale con modificatore difesa: è la logica da portare nell'app (Fase 4). Usa le colonne `fm_stimata`, `mv_stimata`, `titolarita_stimata` del listone. |
 | `prototipo/bilancia.html` | Prototipo funzionante in un unico file: è il riferimento per il modello (le formule nello script sono quelle da replicare) e per l'interfaccia. |
 
 ## Regole che il modello deve rispettare (riassunto)
@@ -88,6 +92,13 @@ Funzioni:
   `qs` è la "quotazione implicita dalle statistiche" (correlazione con la quotazione 0.83–0.91 per ruolo). Nel modello: `perf_t = (q*(1-al_t) + qs*al_t) * m(a+t)/m(a)` con `al_0 = al`, `al_1 = al/2`, poi 0. Le colonne già calcolate sono in `giocatori_serie_a_2026_27.csv` (`titolarita_stimata`, `quotazione_da_statistiche`) per controllo.
 - Limite noto: l'Excel non distingue titolare/subentrato né le assenze per infortunio. Per questo serve il campo manuale "giornate saltate per infortunio/squalifica" (es. Lautaro: 6/12 presenze per infortunio, con 6 giornate saltate la titolarità stimata passa dal 58% al 95%) e un override manuale della titolarità %.
 - Fattori di contesto manuali per giocatore (da salvare e mostrare sulla scheda): voci di mercato {nessuna ×1; voci estero: stay anno 1 ×0.75; trattativa avanzata estero: ×0.4; possibile trasferimento in Serie A: titolarità incerta, `al` ridotto per quel giocatore; rinnovato/incedibile: stay ×1.03, max 1}; forma recente (se importate le giornate) `±15%` max solo sulla stagione in corso; correzione libera ±30%.
+- Modificatore difesa (vedi `regolamento.md`): quasi tutte le squadre giocano con 4 difensori, quindi portieri e difensori con VOTO medio alto valgono più della loro quotazione. Aggiungi al rendimento di P e D, per ogni stagione t:
+  ```
+  bonusMod = KM * tit * max(0, mvb - 6.0) * quota      // mvb = colonna mv_stimata (media voto stimata, stesso metodo di fmb)
+  quota    = 1 per i portieri (il titolare conta sempre), 0.75 per i difensori (contano solo i 3 migliori)
+  KM       = 15 (≈ 1 fantapunto a giornata espresso in scala quotazione: la regressione dà q ≈ 14–17 × punti a partita)
+  ```
+  Logica: +1 di media voto di un votante sposta la media dei 4 di +0.25 = circa +1 punto di bonus a giornata. Parametro attivabile/disattivabile e con KM regolabile. Ricontrolla la taratura sugli scambi storici dopo averlo aggiunto e dimmi come cambia.
 - Pick n: valore dell'n-esimo miglior svincolato (calcolato con lo stesso modello, sconto della squadra che RICEVE la pick) × `dq`.
 - Pick swap: la squadra che lo ottiene riceve `valore(pick migliore) − valore(pick propria)`; serve un input per le due posizioni stimate.
 - Crediti: `crediti × c × cu`.
@@ -107,17 +118,45 @@ Funzioni:
 7. Import quotazioni/ruoli FantaMaster: dal PDF esportato (stesso formato di `dati/fonti/quotazioni_fantamaster.pdf`, testo estraibile; usa pdf.js) o da CSV se disponibile.
 8. Import delle rose dall'export della lega (`.xlsx`, formato di `dati/fonti/rose_lega.xlsx`).
 9. Abbinamento nomi tra le fonti: per squadra + cognome normalizzato (minuscole, senza accenti/apostrofi, spazi rimossi) con iniziale del nome per i casi ambigui ("Martinez L" ↔ "MARTINEZ Lautaro"), bonus se il ruolo coincide; mostra i non abbinati e permetti un abbinamento manuale salvato come alias. Casi già noti: "Keita B" = "BALDE Keita", "Robinho J" = "DE SOUZA JÚNIOR Robson", "Delprato" = "DEL PRATO Enrico", "N'Dri" = "N’DRI Konan".
+8b. Pulsante "Applica scambio" nel valutatore: sposta giocatori e pick tra le due rose (con conferma e annullamento), così dopo uno scambio non serve ricaricare l'Excel. Più modifiche manuali alla rosa: aggiungi giocatore (draft, asta, svincolati), svincola, sposta fuori rosa (max 3 slot, regola dei giocatori fuori Serie A).
+8c. Dati condivisi con la lega: oltre al `localStorage`, i file dati (listone, rose, statistiche) stanno in una cartella `public/dati/` del progetto. Quando io aggiorno quei file e ripubblico il sito, tutti gli altri vedono i dati nuovi. Mostra la data dei dati in uso e avvisa se il `localStorage` di chi usa l'app è più vecchio dei dati pubblicati (pulsante "usa i dati pubblicati"). Scrivimi nel README la procedura passo passo per aggiornare e ripubblicare.
 10. Data di aggiornamento visibile e storico delle quotazioni per giocatore (salva ogni import), così si vede l'andamento.
 
 ### Fase 3 – andamento in campo
 11. Import delle statistiche stagionali Fantacalcio.it (formato di `dati/fonti/statistiche_fantacalcio_2026_27.xlsx` e `_2025_26.xlsx`: foglio "Tutti", riga 1 titolo, riga 2 intestazioni Id, R, Rm, Nome, Squadra, Pv, Mv, Fm, Gf, Gs, Rp, Rc, R+, R-, Ass, Amm, Esp, Au). Formule nella sezione del modello. Abbinamento ai giocatori per squadra + cognome, poi per Id tra le stagioni.
 11b. Campi manuali per giocatore: giornate saltate per infortunio/squalifica, titolarità % (override), voci di mercato, correzione ±30%.
 11c. Forma: se carico i voti di singole giornate (Excel della sezione Voti), confronta la fantamedia delle ultime 5 con quella stagionale; effetto max ±15% solo sulla stagione in corso.
+### Fase 4 – classifica e formazioni
+13. Pagina "Proiezione classifica": parte dalla classifica attuale (`dati/classifica_lega.csv`, aggiornabile) e simula le giornate rimanenti migliaia di volte (Web Worker per non bloccare la pagina). Per ogni giornata e squadra: ogni giocatore gioca con probabilità = titolarità; tra i disponibili si sceglie il modulo migliore tra 4-3-3, 4-4-2, 3-4-3 (lista modificabile) includendo il modificatore difesa atteso; voto ~ mv_stimata + rumore (arrotondato a 0,5), fantavoto = voto + (fm_stimata − mv_stimata) + rumore bonus; somma + modificatore → gol con soglie 66/+4 → 3/1/0 punti. Calendario: quello reale se lo carico, altrimenti girone all'italiana casuale. Output per squadra: punti finali attesi con intervallo 10°–90° percentile, % vittoria, % top 3, % ultimo posto, media fantapunti, bonus difesa medio, moduli più usati. Valori di riferimento (vedi `riferimento/simulazione_classifica.py`): Rosina Kings ≈ 79 punti e ≈ 67% di vittoria, Municipio 6 ≈ 73, Dorniani ≈ 68, U.S. popi popi ≈ 31.
+14. Confronto modello/realtà: per ogni squadra, media fantapunti reale (fantapunti totali / giornate) contro media simulata, per vedere chi sta andando sopra o sotto le attese.
+15. Nel valutatore di scambi: "Effetto sulla classifica": rilancia la proiezione con le rose dopo lo scambio e mostra come cambiano punti attesi e probabilità di vittoria delle due squadre (oltre al valore pluriennale).
 12. Esporta/importa la configurazione (pesi, correzioni, flag) come file JSON, per condividerla con la lega.
+
+## Aggiornare le informazioni (deve essere possibile senza toccare il codice)
+Tutto ciò che è stato ricavato in fase di analisi deve essere aggiornabile dall'app, da una pagina "Dati e regole":
+
+| Cosa | Quando | Come |
+|---|---|---|
+| Listone Fantacalcio-Online (età, quotazione) | prima di valutare uno scambio, o ogni settimana | carica `.xlsx` |
+| Quotazioni e ruoli FantaMaster | dopo ogni aggiornamento FantaMaster, prima delle aste | carica PDF/CSV |
+| Statistiche stagione (Pv, Mv, Fm) | ogni settimana | carica `.xlsx` Fantacalcio.it |
+| Statistiche stagione precedente | una volta a inizio stagione | carica `.xlsx` |
+| Rose | dopo draft/aste/svincoli (Excel) o dopo uno scambio ("Applica scambio") | carica `.xlsx` o modifica in app |
+| Classifica della lega | dopo ogni giornata | modifica la tabella in app o carica CSV |
+| Calendario della lega (facoltativo) | a inizio stagione | carica CSV squadra casa/trasferta per giornata |
+| Rischio retrocessione Serie A | quando cambia la classifica di Serie A | tabella modificabile |
+| Scambi storici di taratura | dopo ogni scambio fatto nella lega | "Aggiungi alla taratura" con giudizio della lega (equo / a favore di…) |
+| Regole di punteggio | se la lega le cambia | tabella modificatore difesa, soglie gol (66/+4), moduli ammessi, punti V/P/S |
+| Fattori manuali per giocatore | quando servono | infortuni, titolarità, voci di mercato, prestito da estero, correzione ±30% |
+| Parametri del modello | quando voglio | cursori + "ripristina default" + "salva come default della lega" |
+
+Ogni import mostra un riepilogo prima di applicarlo (giocatori nuovi, spariti, cambi di squadra/ruolo, nomi non abbinati) e salva data e versione. Con la condivisione via cartella `public/dati/` (punto 8c), io aggiorno i file e ripubblico, gli altri vedono i dati nuovi.
 
 ## Test obbligatori (Vitest)
 - Con i default sopra e i dati attuali, i valori degli scambi storici devono coincidere con il prototipo (±1 punto). Valori di riferimento (con `al` = 0.5): Pinamonti + pick 12 = 94, Ramon J + pick 9 = 99 · Zhegrova 39, Milla 20 · De Gea + Mangas 48, Vicario + Zortea 76 · Akanji + Badiashile 62, Hermoso + Lucumi 70 · Kaiki + Pavard 48, Zalewski + 5 crediti 58 · Pellegrino Ma 54, Simeone 60. Con `al` = 0 tornano 96/97, 38/19, 49/78, 66/70, 49/57, 50/60.
 - Martinez L (Inter): con 0 giornate di infortunio titolarità ≈ 58%, con 6 ≈ 95%, e il valore sale. Se un tuo valore differisce, verifica contro `prototipo/bilancia.html` prima di cambiare il test.
+- Modificatore difesa: funzione `modificatore(media)` con i casi 5.9→0, 6→1, 6.1→2, 6.5→3, 6.6→4, 7→5, 7.1→6; nessun bonus con 3 difensori.
+- Simulazione (seed fisso, 3.000 run): punti attesi entro ±3 dai valori di riferimento della Fase 4; con modificatore attivo il 3-4-3 è scelto meno del 15% delle volte da tutte le squadre.
 - Valore mai sotto `0.5 × c × qf`.
 - Un giocatore con flag prestito da estero vale meno dello stesso senza flag.
 - Il rischio retrocessione abbassa il valore.

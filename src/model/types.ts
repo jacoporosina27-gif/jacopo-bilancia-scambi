@@ -68,6 +68,10 @@ export interface Settings {
   rel: Record<string, number>;
   /** Spostamento della curva età dei portieri, in anni (0 = come gli altri). */
   gkShift: number;
+  /** Modificatore difesa nel valore di portieri e difensori. */
+  modOn: boolean;
+  /** Punti (scala quotazione) per +1 di media voto sopra 6. */
+  KM: number;
 }
 
 export type Item =

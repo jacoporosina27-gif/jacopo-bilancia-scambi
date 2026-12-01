@@ -15,6 +15,8 @@ export function defaultSettings(squadreSerieA: string[]): Settings {
     N: 4, w0: 0.65, dA: 0.8, dB: 0.8, c: 2, cu: 0.5, rp: 0.2, al: 0.5, dq: 1,
     rel: Object.fromEntries(squadreSerieA.map((s) => [s, REL_DEFAULT[s] ?? 0])),
     gkShift: 0,
+    modOn: true,
+    KM: 15,
   };
 }
 
@@ -50,6 +52,8 @@ export function stay0(a: number): number {
 // ---------------------------------------------------------------------------
 
 export const FB: Record<Ruolo, number> = { P: 5, D: 6, C: 6.2, A: 6.5 };
+/** Valore di partenza (shrink) della media voto per ruolo (ricavato da mv_stimata del listone). */
+export const MB: Record<Ruolo, number> = { P: 6.1, D: 6, C: 6, A: 6 };
 export const FA: Record<Ruolo, [number, number]> = {
   P: [15.7, 4], D: [14.2, 4.85], C: [17.2, 5], A: [14.1, 4.5],
 };
@@ -59,6 +63,8 @@ export interface StatResult {
   tit: number;
   /** Fantamedia "shrinkata". */
   fmb: number;
+  /** Media voto "shrinkata" (stesso metodo). */
+  mvb: number;
   /** Quotazione implicita dalle statistiche. */
   qs: number;
 }
@@ -66,22 +72,25 @@ export interface StatResult {
 export function stat(p: Player, inj = 0, titOverride?: number | null): StatResult {
   const g = Math.max(1, p.g - (inj || 0));
   const L = 0.35;
-  let tit: number, num: number, den: number;
+  let tit: number, num: number, numMv: number, den: number;
   if (p.ppv > 0) {
     const w = (L * p.ppv * g) / 38;
     tit = (p.pv + w) / (g + L * g);
     num = p.pv * p.fm + w * p.pfm;
+    numMv = p.pv * p.mv + w * p.pmv;
     den = p.pv + w;
   } else {
     tit = (p.pv + 3) / (g + 6);
     num = p.pv * p.fm;
+    numMv = p.pv * p.mv;
     den = p.pv;
   }
   tit = Math.min(1, tit);
   if (titOverride != null) tit = Math.max(0, Math.min(1, titOverride));
   const fmb = (num + 4 * FB[p.ruolo]) / (den + 4);
+  const mvb = (numMv + 4 * MB[p.ruolo]) / (den + 4);
   const [a, b] = FA[p.ruolo];
-  return { tit, fmb, qs: a * tit * Math.max(0, fmb - b) };
+  return { tit, fmb, mvb, qs: a * tit * Math.max(0, fmb - b) };
 }
 
 // ---------------------------------------------------------------------------
@@ -137,6 +146,10 @@ export interface Breakdown {
   pExit: number;
   /** Rendimento atteso nella stagione in corso (in quotazione). */
   perf0: number;
+  /** Bonus modificatore difesa per stagione (scala quotazione), 0 se non P/D o disattivato. */
+  bonusMod: number;
+  /** Parte del valore dovuta al modificatore difesa. */
+  modPart: number;
   eta: number;
   stat: StatResult;
 }
@@ -149,6 +162,10 @@ export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S,
   const mk = MERCATO[adj?.mercato ?? 'nessuna'];
   const q = p.q * (1 + (adj?.k ?? 0));
   const alBase = S.al * mk.al;
+  // Modificatore difesa: portiere titolare conta sempre, difensori solo i 3 migliori (quota 0.75)
+  const quota = p.ruolo === 'P' ? 1 : p.ruolo === 'D' ? 0.75 : 0;
+  const bonusMod = S.modOn && quota ? S.KM * st0.tit * Math.max(0, st0.mvb - 6) * quota : 0;
+  let modPart = 0;
   let alive = 1;
   let perfSum = 0;
   let exitSum = 0;
@@ -156,12 +173,14 @@ export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S,
   for (let t = 0; t < S.N; t++) {
     const w = t ? 1 : S.w0;
     const al = t === 0 ? alBase : t === 1 ? alBase / 2 : 0;
-    let perf = ((q * (1 - al) + st0.qs * al) * mm(a + t)) / mm(a);
-    if (t === 0) {
-      perf *= 1 + (adj?.forma ?? 0);
-      perf0 = perf;
-    }
-    perfSum += d ** t * w * alive * Math.max(0, perf - R[p.ruolo]);
+    const ageF = mm(a + t) / mm(a);
+    let perf = (q * (1 - al) + st0.qs * al) * ageF;
+    if (t === 0) perf *= 1 + (adj?.forma ?? 0);
+    const withMod = perf + bonusMod * ageF;
+    if (t === 0) perf0 = withMod;
+    const gain = d ** t * w * alive;
+    perfSum += gain * Math.max(0, withMod - R[p.ruolo]);
+    modPart += gain * (Math.max(0, withMod - R[p.ruolo]) - Math.max(0, perf - R[p.ruolo]));
     const rel = t ? Math.min(0.5 * (S.rel[p.squadra] ?? 0) + 0.03, 0.3) : (S.rel[p.squadra] ?? 0);
     let st = stay0(a + t) * (1 - rel);
     if (t === 0 && adj?.loan) st *= 0.35;
@@ -182,6 +201,8 @@ export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S,
     floor,
     pExit: 1 - alive,
     perf0,
+    bonusMod,
+    modPart,
     eta: a,
     stat: st0,
   };

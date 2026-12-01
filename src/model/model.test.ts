@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { BASE_PLAYERS, BASE_ROSE, SCAMBI_STORICI } from '../data/base';
 import { defaultSettings, makeUniverse, sideValue, stat, value, breakdown } from './model';
 import type { PlayerAdj, Settings } from './types';
+import { modificatore, modificatoreSquadra, golDa } from './regole';
+import fs from 'node:fs';
+import Papa from 'papaparse';
 
 const squadre = [...new Set(BASE_PLAYERS.map((p) => p.squadra))];
+// I valori del prototipo sono senza modificatore difesa: i test di parità lo spengono.
 const uni = (patch: Partial<Settings> = {}, adj: Record<string, PlayerAdj> = {}) =>
-  makeUniverse(BASE_PLAYERS, BASE_ROSE.owners, adj, { ...defaultSettings(squadre), ...patch });
+  makeUniverse(BASE_PLAYERS, BASE_ROSE.owners, adj, { ...defaultSettings(squadre), modOn: false, ...patch });
 const P = (n: string) => {
   const p = BASE_PLAYERS.find((x) => x.nome === n);
   if (!p) throw new Error('manca ' + n);
@@ -78,5 +82,47 @@ describe('proprietà del modello', () => {
     const p = P('Skorupski');
     const gk = uni({ gkShift: 2 });
     expect(breakdown(p, 0.8, {}, gk).value).toBeGreaterThan(breakdown(p, 0.8, {}, u).value);
+  });
+});
+
+describe('modificatore difesa', () => {
+  it('fasce della lega', () => {
+    const casi: [number, number][] = [[5.9, 0], [6, 1], [6.1, 2], [6.25, 2], [6.5, 3], [6.6, 4], [6.75, 4], [7, 5], [7.1, 6], [8, 6]];
+    for (const [m, b] of casi) expect(modificatore(m), `media ${m}`).toBe(b);
+  });
+  it('nessun bonus con 3 difensori o senza portiere', () => {
+    expect(modificatoreSquadra(7, [7, 7, 7])).toBe(0);
+    expect(modificatoreSquadra(null, [7, 7, 7, 7])).toBe(0);
+    expect(modificatoreSquadra(7, [7, 7, 7, 4])).toBe(5); // conta solo i 3 migliori
+  });
+  it('gol a soglie 66 e +1 ogni 4', () => {
+    expect([65.5, 66, 69.5, 70, 74, 78].map((x) => golDa(x))).toEqual([0, 1, 1, 2, 3, 4]);
+  });
+  it('media voto stimata = colonna mv_stimata del listone', () => {
+    const csv = Papa.parse<Record<string, string>>(fs.readFileSync('dati/giocatori_serie_a_2026_27.csv', 'utf8'), { header: true, skipEmptyLines: true }).data;
+    const wrong: string[] = [];
+    for (const r of csv) {
+      const p = BASE_PLAYERS.find((x) => x.nome === (r.nome || x.nome) && x.nomeCompleto === r.nome_completo) ?? BASE_PLAYERS.find((x) => x.nome === r.nome);
+      if (!p) continue;
+      const s = stat(p);
+      if (Math.abs(s.mvb - +r.mv_stimata) > 0.006 || Math.abs(s.fmb - +r.fm_stimata) > 0.006) wrong.push(`${p.nome} ${s.mvb.toFixed(2)}/${r.mv_stimata} ${s.fmb.toFixed(2)}/${r.fm_stimata}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+  it('alza il valore di un difensore con media voto alta, non tocca gli attaccanti', () => {
+    const on = uni({ modOn: true });
+    const d = P('Bremer');
+    expect(stat(d).mvb).toBeGreaterThan(6);
+    expect(value(d, 0.8, {}, on)).toBeGreaterThan(value(d, 0.8, {}, uni()));
+    expect(value(P('Malen'), 0.8, {}, on)).toBeCloseTo(value(P('Malen'), 0.8, {}, uni()), 6);
+  });
+  it('taratura con il modificatore: 4 scambi su 6 restano entro il 20%', () => {
+    const on = uni({ modOn: true });
+    const ok = SCAMBI_STORICI.filter((t) => {
+      const va = sideValue(on, t.itemsA, 0.8);
+      const vb = sideValue(on, t.itemsB, 0.8);
+      return Math.abs(va - vb) / Math.max(va, vb) < 0.2;
+    });
+    expect(ok.length).toBe(4);
   });
 });

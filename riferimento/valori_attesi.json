@@ -1,0 +1,15 @@
+{
+  "nota": "Output di riferimento/simulazione_classifica.py (numpy, seed 11, 3000 run, moduli 4-3-3/4-4-2/3-4-3, modificatore attivo). Pts = punti finali attesi.",
+  "squadre": {
+    "Rosina Kings": { "pts": 78.7, "win": 66.0, "top3": 98.9, "last": 0.0, "avg": 78.0, "mod": 2.56 },
+    "Municipio 6": { "pts": 73.2, "win": 26.3, "top3": 95.7, "last": 0.0, "avg": 77.8, "mod": 2.4 },
+    "Dorniani": { "pts": 67.5, "win": 7.4, "top3": 81.7, "last": 0.0, "avg": 76.3, "mod": 2.6 },
+    "S.S. Internationale Clique": { "pts": 56.6, "win": 0.3, "top3": 14.8, "last": 0.0, "avg": 73.4, "mod": 1.75 },
+    "CAMERA A FABRE-GAS": { "pts": 52.6, "win": 0.0, "top3": 5.7, "last": 0.2, "avg": 73.4, "mod": 1.66 },
+    "MAINZ NA GIOIA": { "pts": 50.0, "win": 0.0, "top3": 2.3, "last": 0.6, "avg": 72.6, "mod": 2.1 },
+    "Crimonese": { "pts": 45.2, "win": 0.0, "top3": 0.6, "last": 2.2, "avg": 73.3, "mod": 1.86 },
+    "F.C. Plantera esce solo di sera": { "pts": 43.1, "win": 0.0, "top3": 0.2, "last": 4.3, "avg": 71.9, "mod": 1.68 },
+    "Tac fc": { "pts": 34.9, "win": 0.0, "top3": 0.0, "last": 30.6, "avg": 70.7, "mod": 1.75 },
+    "U.S.popi popi": { "pts": 30.7, "win": 0.0, "top3": 0.0, "last": 62.1, "avg": 70.9, "mod": 1.93 }
+  }
+}
