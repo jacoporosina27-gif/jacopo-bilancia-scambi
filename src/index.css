@@ -139,3 +139,15 @@ h3 { font-size: 18px; margin: 20px 0 4px; }
 .histlist span { color: var(--mute); }
 .foot a { color: inherit; }
 table.compact th, table.compact td { padding: 6px 6px; }
+.actions { margin: 8px 0; }
+.actions > * { flex: 0 0 auto; }
+.banner { background: var(--hl); border-bottom: 1px solid var(--acc); padding: 10px max(5vw, 16px); }
+.banner .wrap { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.applybar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+.applybar button { min-height: 40px; }
+.applybar .ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+.applybar .go { background: var(--acc); border-color: var(--acc); color: #fff; }
+.applybar .amsg { color: #cfe6da; font-size: 14px; }
+.applybar select { width: auto; min-height: 40px; padding: 6px 10px; }
+table.edit input { min-height: 34px; padding: 4px 6px; width: 72px; text-align: right; font-size: 14px; }
+code { font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }

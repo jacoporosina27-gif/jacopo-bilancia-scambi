@@ -1,5 +1,5 @@
-import { setSettings, setState, useApp, useDerived } from '../store';
-import { defaultSettings, REL_DEFAULT } from '../model/model';
+import { leagueDefaults, setSettings, setState, useApp, useDerived } from '../store';
+import { REL_DEFAULT } from '../model/model';
 import type { Settings } from '../model/types';
 
 type NumKey = Exclude<keyof Settings, 'rel' | 'modOn'>;
@@ -45,7 +45,7 @@ export function WeightsPanel({ compact = false }: { compact?: boolean }) {
         <input id="giornate" type="number" min={0} max={38} style={{ maxWidth: 100 }}
           value={Math.round(38 - S.w0 * 38)}
           onChange={(e) => setSettings({ w0: Math.round(((38 - Math.max(0, Math.min(38, +e.target.value))) / 38) * 100) / 100 })} />
-        <button onClick={() => setState((s) => ({ ...s, settings: defaultSettings(squadre) }))}>Ripristina default</button>
+        <button onClick={() => setState((s) => ({ ...s, settings: leagueDefaults().settings }))}>Ripristina default</button>
         {!compact && (
           <button onClick={() => { if (confirm('Cancellare tutte le correzioni manuali dei giocatori?')) setState((s) => ({ ...s, adj: {} })); }}>
             Azzera correzioni giocatori

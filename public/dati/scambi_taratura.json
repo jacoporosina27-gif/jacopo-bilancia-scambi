@@ -1,0 +1,88 @@
+[
+  {
+    "data": "2026-08-14",
+    "squadra_a": "Rosina Kings",
+    "cede_a": [
+      "Pinamonti",
+      "pick 12 (draft settembre 2027)"
+    ],
+    "squadra_b": "Tac fc",
+    "cede_b": [
+      "Ramon J",
+      "pick 9 (draft settembre 2027)"
+    ],
+    "giudizio_lega": "equo",
+    "note": "scambio di posizione al draft: Rosina ottiene la 9a, Tac la 12a"
+  },
+  {
+    "data": "2026 (data non indicata)",
+    "squadra_a": "Rosina Kings",
+    "cede_a": [
+      "Zhegrova"
+    ],
+    "squadra_b": "MAINZ NA GIOIA",
+    "cede_b": [
+      "Milla"
+    ],
+    "giudizio_lega": "equo",
+    "note": "il modello lo vede a favore di chi riceve Zhegrova; Milla batte i piazzati (bonus assist non colti dalla quotazione)"
+  },
+  {
+    "data": "2026-10-05",
+    "squadra_a": "F.C. Plantera esce solo di sera",
+    "cede_a": [
+      "De Gea",
+      "Mangas"
+    ],
+    "squadra_b": "Dorniani",
+    "cede_b": [
+      "Vicario",
+      "Zortea"
+    ],
+    "giudizio_lega": "equo",
+    "note": "il modello lo vede a favore di Plantera: caso anomalo"
+  },
+  {
+    "data": "2026 (data non indicata)",
+    "squadra_a": "Municipio 6",
+    "cede_a": [
+      "Akanji",
+      "Badiashile"
+    ],
+    "squadra_b": "Rosina Kings",
+    "cede_b": [
+      "Hermoso",
+      "Lucumi"
+    ],
+    "giudizio_lega": "equo",
+    "note": ""
+  },
+  {
+    "data": "2026-09-16",
+    "squadra_a": "Dorniani",
+    "cede_a": [
+      "Kaiki",
+      "Pavard"
+    ],
+    "squadra_b": "Rosina Kings",
+    "cede_b": [
+      "Zalewski",
+      "5 crediti"
+    ],
+    "giudizio_lega": "equo",
+    "note": "crediti usati a inizio stagione con gli svincolati ancora aperti; direzione dei 5 crediti da confermare (assunto: li dà Rosina)"
+  },
+  {
+    "data": "2026-10-03",
+    "squadra_a": "Rosina Kings",
+    "cede_a": [
+      "Pellegrino Ma"
+    ],
+    "squadra_b": "Dorniani",
+    "cede_b": [
+      "Simeone"
+    ],
+    "giudizio_lega": "equo",
+    "note": "più pick swap 'simil Orlando' a favore di Dorniani e clausola Castro/Simeone, non quantificati"
+  }
+]

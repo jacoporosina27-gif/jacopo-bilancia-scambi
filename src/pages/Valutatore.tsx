@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { setState, useApp, useDerived } from '../store';
+import { applyTrade, setState, undoRose, useApp, useDerived } from '../store';
+import type { TradeStorico } from '../data/base';
 import { breakdown, itemValue, sideValue, verdict, type Universe } from '../model/model';
 import type { Item, Side } from '../model/types';
 import { PlayerEditor, adjTags } from '../ui/PlayerEditor';
@@ -42,6 +43,7 @@ export function Valutatore() {
           <h1>Bilancia degli scambi</h1>
           <p>Valore di ciò che ogni squadra cede, in punti: rendimento, età, rischio di perdere il giocatore, valore di svincolo FantaMaster, pick e crediti.</p>
           <Scale va={va} vb={vb} teamA={trade.A.team} teamB={trade.B.team} />
+          <ApplyBar />
         </div>
       </section>
       <section className="band">
@@ -167,3 +169,54 @@ function SideCard({ k, side, u, teams, otherTeam }: { k: K; side: Side; u: Unive
 }
 
 const clampPick = (n: number) => Math.max(1, Math.min(20, Math.round(n) || 1));
+
+function ApplyBar() {
+  const { trade, roseUndo, taratura } = useApp();
+  const { taratura: tar } = useDerived();
+  const [confirm, setConfirm] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [giudizio, setGiudizio] = useState('equo');
+  const nA = trade.A.items.length;
+  const nB = trade.B.items.length;
+  const giocatori = [...trade.A.items, ...trade.B.items].filter((i) => i.t === 'g').length;
+  const lastTrade = roseUndo.at(-1)?.label.startsWith('Scambio ') ? roseUndo.at(-1)!.label : null;
+  if (!nA && !nB && !lastTrade && !msg) return null;
+  return (
+    <div className="applybar">
+      {(nA > 0 || nB > 0) && (
+        confirm ? (
+          <>
+            <span className="amsg">Sposto {giocatori} giocatori tra {trade.A.team} e {trade.B.team}. Confermi?</span>
+            <button className="go" onClick={() => {
+              const altro = nA + nB - giocatori;
+              applyTrade(); setConfirm(false);
+              setMsg(`Fatto: ${giocatori} giocatori spostati.` + (altro ? ' Pick e crediti sono annotati nel registro degli scambi.' : ''));
+            }}>Sì, applica</button>
+            <button className="ghost" onClick={() => setConfirm(false)}>No</button>
+          </>
+        ) : (
+          <button className="go" disabled={!giocatori} title={giocatori ? '' : 'Nessun giocatore da spostare'} onClick={() => { setConfirm(true); setMsg(''); }}>Applica scambio alle rose</button>
+        )
+      )}
+      {lastTrade && <button className="ghost" onClick={() => { undoRose(); setMsg(`Annullato: ${lastTrade}`); }}>Annulla ultimo scambio</button>}
+      {(nA > 0 && nB > 0) && (
+        <>
+          <select aria-label="Giudizio della lega" value={giudizio} onChange={(e) => setGiudizio(e.target.value)}>
+            <option value="equo">giudizio della lega: equo</option>
+            <option value={`a favore di ${trade.A.team}`}>a favore di {trade.A.team}</option>
+            <option value={`a favore di ${trade.B.team}`}>a favore di {trade.B.team}</option>
+          </select>
+          <button className="ghost" onClick={() => {
+            const t: TradeStorico = {
+              data: new Date().toISOString().slice(0, 10), giudizio, teamA: trade.A.team, teamB: trade.B.team,
+              itemsA: trade.A.items, itemsB: trade.B.items, note: '', testo: '',
+            };
+            setState((s) => ({ ...s, taratura: [...(taratura ?? tar), t] }));
+            setMsg('Aggiunto agli scambi di taratura.');
+          }}>Aggiungi alla taratura</button>
+        </>
+      )}
+      {msg && <span className="amsg" role="status">{msg}</span>}
+    </div>
+  );
+}

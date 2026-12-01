@@ -1,10 +1,11 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { BASE_DATE, BASE_PLAYERS, BASE_ROSE, BASE_SOURCES, type Rose } from './data/base';
+import { BASE_CALENDARIO, BASE_CLASSIFICA, BASE_DATE, BASE_PLAYERS, BASE_ROSE, BASE_SOURCES, CONFIG_LEGA, MAX_FUORI, SCAMBI_STORICI, type Calendario, type RigaClassifica, type Rose, type TradeStorico } from './data/base';
+import { REGOLE_DEFAULT, type Regole } from './model/regole';
 import { formaGiocatori, type VotiGiornate } from './import/forma';
 import type { StatRow } from './import/parsers';
 import { buildPlayers, type Aliases, type FcoRow, type FmRow, type MatchResult, type Stats } from './import/listone';
 import { defaultSettings, makeUniverse, type Universe } from './model/model';
-import type { Player, PlayerAdj, Settings, Side } from './model/types';
+import type { Item, Player, PlayerAdj, Settings, Side } from './model/types';
 
 /** Dati importati. Ogni campo null = dati inclusi nell'app. */
 export interface DataSet {
@@ -16,14 +17,16 @@ export interface DataSet {
   statsPrev: StatRow[] | null;
   /** Voti delle singole giornate (per la forma). */
   voti: VotiGiornate;
+  classifica: RigaClassifica[] | null;
+  calendario: Calendario | null;
   /** Data dell'ultimo import per fonte (YYYY-MM-DD). */
-  dates: { fco?: string; fm?: string; rose?: string; stats?: string; statsPrev?: string; voti?: string };
+  dates: { fco?: string; fm?: string; rose?: string; stats?: string; statsPrev?: string; voti?: string; classifica?: string; calendario?: string };
 }
 
 /** Storico quotazioni: nome → [data, quotazione, quotazione FM][] */
 export type History = Record<string, [string, number, number][]>;
 
-export const EMPTY_DATA: DataSet = { fco: null, fm: null, stats: null, rose: null, statsPrev: null, voti: {}, dates: {} };
+export const EMPTY_DATA: DataSet = { fco: null, fm: null, stats: null, rose: null, statsPrev: null, voti: {}, classifica: null, calendario: null, dates: {} };
 
 export interface AppState {
   v: 1;
@@ -35,22 +38,48 @@ export interface AppState {
   data: DataSet;
   aliases: Aliases;
   history: History;
+  regole: Regole;
+  /** Scambi di taratura (null = quelli pubblicati). */
+  taratura: TradeStorico[] | null;
+  /** Rose prima delle ultime modifiche, per annullare (la più recente in fondo). */
+  roseUndo: { rose: Rose; label: string }[];
+  /** Registro degli scambi applicati (anche pick e crediti, che non stanno nelle rose). */
+  registro: { data: string; teamA: string; teamB: string; itemsA: Item[]; itemsB: Item[] }[];
 }
 
 const KEY = 'bilancia-scambi-v1';
 const squadreDi = (players: Player[]) => [...new Set(players.map((p) => p.squadra))].sort();
 
+/** Default della lega: config_lega.json pubblicato sopra i default del codice. */
+export function leagueDefaults() {
+  const c = CONFIG_LEGA as Partial<ConfigFile>;
+  const base = defaultSettings(squadreDi(BASE_PLAYERS));
+  return {
+    settings: { ...base, ...(c.settings ?? {}), rel: { ...base.rel, ...(c.settings?.rel ?? {}) } } as Settings,
+    regole: { ...REGOLE_DEFAULT, ...(c.regole ?? {}) } as Regole,
+    adj: (c.adj ?? {}) as Record<string, PlayerAdj>,
+    aliases: (c.aliases ?? {}) as Aliases,
+    calSwap: c.calSwap ?? { own: 7, other: 10 },
+    taratura: (c.taratura ?? null) as TradeStorico[] | null,
+  };
+}
+
 export function initialState(): AppState {
+  const L = leagueDefaults();
   return {
     v: 1,
-    settings: defaultSettings(squadreDi(BASE_PLAYERS)),
-    adj: {},
+    settings: L.settings,
+    adj: L.adj,
     trade: { A: { team: 'Dorniani', items: [] }, B: { team: 'Rosina Kings', items: [] } },
     // Dorniani 4° → pick 7, Rosina Kings 1° → pick 10
-    calSwap: { own: 7, other: 10 },
+    calSwap: L.calSwap,
     data: EMPTY_DATA,
-    aliases: {},
+    aliases: L.aliases,
     history: {},
+    regole: L.regole,
+    taratura: L.taratura,
+    roseUndo: [],
+    registro: [],
   };
 }
 
@@ -65,6 +94,7 @@ function load(): AppState {
       ...s,
       settings: { ...init.settings, ...s.settings, rel: { ...init.settings.rel, ...s.settings?.rel } },
       data: { ...EMPTY_DATA, ...(s.data ?? {}) },
+      regole: { ...init.regole, ...(s.regole ?? {}) },
     };
   } catch {
     return init;
@@ -100,6 +130,9 @@ export function useApp(): AppState {
 export interface Derived {
   players: Player[];
   rose: Rose;
+  classifica: RigaClassifica[];
+  calendario: Calendario | null;
+  taratura: TradeStorico[];
   match: MatchResult;
   /** Data più recente tra gli aggiornamenti. */
   updatedAt: string;
@@ -127,6 +160,9 @@ export function useDerived(): Derived {
     for (const [n, f] of Object.entries(forma)) if (adj[n]?.forma == null) adj[n] = { ...adj[n], forma: f };
     return {
       forma,
+      classifica: s.data.classifica ?? BASE_CLASSIFICA,
+      calendario: s.data.calendario ?? BASE_CALENDARIO,
+      taratura: s.taratura ?? SCAMBI_STORICI,
       players: built.players,
       match: built.match,
       rose,
@@ -134,7 +170,7 @@ export function useDerived(): Derived {
       squadre: squadreDi(built.players),
       u: makeUniverse(built.players, rose.owners, adj, s.settings),
     };
-  }, [built, s.data, s.adj, s.settings]);
+  }, [built, s.data, s.adj, s.settings, s.taratura]);
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);
@@ -212,6 +248,8 @@ export interface ConfigFile {
   adj: Record<string, PlayerAdj>;
   aliases: Aliases;
   calSwap: AppState['calSwap'];
+  regole?: Regole;
+  taratura?: TradeStorico[] | null;
   /** facoltativi: dati importati e storico */
   data?: DataSet;
   history?: History;
@@ -227,6 +265,8 @@ export function exportConfig(withData: boolean): ConfigFile {
     adj: s.adj,
     aliases: s.aliases,
     calSwap: s.calSwap,
+    regole: s.regole,
+    taratura: s.taratura,
     ...(withData ? { data: s.data, history: s.history } : {}),
   };
 }
@@ -240,8 +280,92 @@ export function parseConfig(text: string): ConfigFile {
 export function importConfig(c: ConfigFile, parts: { settings: boolean; adj: boolean; data: boolean }) {
   setState((s) => ({
     ...s,
-    ...(parts.settings ? { settings: { ...s.settings, ...c.settings, rel: { ...s.settings.rel, ...c.settings.rel } }, calSwap: c.calSwap ?? s.calSwap } : {}),
+    ...(parts.settings
+      ? { settings: { ...s.settings, ...c.settings, rel: { ...s.settings.rel, ...c.settings.rel } }, calSwap: c.calSwap ?? s.calSwap, regole: c.regole ?? s.regole, taratura: c.taratura !== undefined ? c.taratura : s.taratura }
+      : {}),
     ...(parts.adj ? { adj: c.adj ?? {}, aliases: { ...s.aliases, ...(c.aliases ?? {}) } } : {}),
     ...(parts.data && c.data ? { data: { ...EMPTY_DATA, ...c.data }, history: c.history ?? s.history } : {}),
   }));
+}
+
+// ---------------------------------------------------------------------------
+// Rose: scambi applicati, modifiche manuali, annulla
+// ---------------------------------------------------------------------------
+
+const currentRose = (s: AppState): Rose => s.data.rose ?? BASE_ROSE;
+
+function changeRose(label: string, fn: (r: Rose) => Rose, extra: (s: AppState) => Partial<AppState> = () => ({})) {
+  setState((s) => {
+    const before = currentRose(s);
+    const after = fn({ ...before, owners: { ...before.owners }, fuori: { ...(before.fuori ?? {}) } });
+    return {
+      ...s,
+      ...extra(s),
+      data: { ...s.data, rose: after, dates: { ...s.data.dates, rose: today() } },
+      roseUndo: [...s.roseUndo.slice(-19), { rose: before, label }],
+    };
+  });
+}
+
+/** Sposta i giocatori dello scambio nelle nuove rose; pick e crediti finiscono nel registro. */
+export function applyTrade() {
+  const { trade } = getState();
+  const ga = trade.A.items.filter((i) => i.t === 'g');
+  const gb = trade.B.items.filter((i) => i.t === 'g');
+  changeRose(`Scambio ${trade.A.team} ↔ ${trade.B.team}`, (r) => {
+    for (const i of ga) { r.owners[i.n] = trade.B.team; delete r.fuori![i.n]; }
+    for (const i of gb) { r.owners[i.n] = trade.A.team; delete r.fuori![i.n]; }
+    return r;
+  }, (s) => ({
+    registro: [...s.registro, { data: today(), teamA: trade.A.team, teamB: trade.B.team, itemsA: trade.A.items, itemsB: trade.B.items }],
+    trade: { A: { ...s.trade.A, items: [] }, B: { ...s.trade.B, items: [] } },
+  }));
+}
+
+export function undoRose() {
+  setState((s) => {
+    const last = s.roseUndo.at(-1);
+    if (!last) return s;
+    const isTrade = last.label.startsWith('Scambio ');
+    return {
+      ...s,
+      data: { ...s.data, rose: last.rose },
+      roseUndo: s.roseUndo.slice(0, -1),
+      registro: isTrade ? s.registro.slice(0, -1) : s.registro,
+    };
+  });
+}
+
+export function assignPlayer(nome: string, team: string | null, label: string) {
+  changeRose(label, (r) => {
+    if (team) r.owners[nome] = team;
+    else { delete r.owners[nome]; delete r.fuori![nome]; }
+    return r;
+  });
+}
+
+/** Fuori rosa: max 3 per squadra. Restituisce un messaggio di errore se non si può. */
+export function toggleFuori(nome: string): string | null {
+  const r = currentRose(getState());
+  const team = r.owners[nome];
+  if (!team) return 'Il giocatore non è in nessuna rosa';
+  const n = Object.keys(r.fuori ?? {}).filter((x) => r.fuori![x] && r.owners[x] === team).length;
+  if (!r.fuori?.[nome] && n >= MAX_FUORI) return `${team} ha già ${MAX_FUORI} giocatori fuori rosa`;
+  changeRose(`${r.fuori?.[nome] ? 'Reintegro' : 'Fuori rosa'}: ${nome}`, (x) => {
+    if (x.fuori![nome]) delete x.fuori![nome];
+    else x.fuori![nome] = true;
+    return x;
+  });
+  return null;
+}
+
+/** Dati pubblicati più recenti di quelli importati in questo browser? */
+export function staleSources(s: AppState): string[] {
+  return (Object.entries(s.data.dates) as [string, string][])
+    .filter(([k, d]) => d && d < BASE_DATE && k !== 'voti' && (s.data as unknown as Record<string, unknown>)[k] != null)
+    .map(([k]) => k);
+}
+
+export function adoptPublishedData() {
+  setState((s) => ({ ...s, data: { ...EMPTY_DATA, voti: s.data.voti, dates: s.data.dates.voti ? { voti: s.data.dates.voti } : {} }, roseUndo: [] }));
 }

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { applyData, buildDerived, exportConfig, importConfig, parseConfig, setAlias, setState, today, useApp, useDerived, type ConfigFile, type DataSet } from '../store';
 import { BASE_SOURCES } from '../data/base';
 import type { Stats } from '../import/listone';
+import { LegaSection } from './Lega';
 import type { RoseImport } from '../import/parsers';
 import type { FcoRow, FmRow } from '../import/listone';
 import type { Player } from '../model/types';
@@ -69,7 +70,8 @@ export function Dati() {
         ) });
       } else {
         const r = parseRoseWorkbook(readWorkbook(buf));
-        const nuovo: Rose = { owners: r.owners, teams: r.teams, crediti: r.crediti };
+        const fuori = Object.fromEntries(Object.entries(rose.fuori ?? {}).filter(([n, v]) => v && r.owners[n] === rose.owners[n]));
+        const nuovo: Rose = { owners: r.owners, teams: r.teams, crediti: r.crediti, fuori };
         setPending({ kind, file: f.name, patch: { rose: nuovo }, summary: roseSummary(players, rose, r) });
       }
     } catch (e) {
@@ -98,7 +100,7 @@ export function Dati() {
   return (
     <section className="band">
       <div className="wrap">
-        <h2>Aggiorna i dati</h2>
+        <h2>Dati e regole</h2>
         <p className="hint">Carica i file: vedi un'anteprima delle differenze e confermi. I dati restano in questo browser; ogni import di quotazioni viene salvato nello storico.</p>
         <div className="row" style={{ maxWidth: 360 }}>
           <div>
@@ -135,6 +137,8 @@ export function Dati() {
             </div>
           </div>
         )}
+
+        <LegaSection />
 
         <h2 style={{ marginTop: 32 }}>Condividi la configurazione</h2>
         <ConfigBox />

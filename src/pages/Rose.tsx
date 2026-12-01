@@ -1,13 +1,33 @@
 import { useState } from 'react';
-import { useApp, useDerived } from '../store';
+import { assignPlayer, toggleFuori, undoRose, useApp, useDerived } from '../store';
+import { freeAgents } from '../model/model';
+import { MAX_FUORI } from '../data/base';
 import { value } from '../model/model';
-import { RUOLI } from '../model/types';
+import { RUOLI, type Player } from '../model/types';
+
+const QUOTE = { P: 4, D: 10, C: 9, A: 7 } as const;
+
+function RoleCount({ rows, fuori }: { rows: Player[]; fuori: Record<string, boolean> }) {
+  const inRosa = rows.filter((p) => !fuori[p.nome]);
+  const nf = rows.length - inRosa.length;
+  return (
+    <p className="s">
+      In rosa: {RUOLI.map((r) => {
+        const n = inRosa.filter((p) => p.ruolo === r).length;
+        return <span key={r} className={n !== QUOTE[r] ? 'no' : ''}>{r} {n}/{QUOTE[r]} </span>;
+      })}
+      · fuori rosa {nf}/3 (prestiti all'estero o squadre B: non contano nei 30 e non sono persi)
+    </p>
+  );
+}
 import { PlayerTable } from '../ui/PlayerTable';
 import { f0 } from '../ui/format';
 
 export function Rose() {
-  const { settings: S } = useApp();
+  const { settings: S, roseUndo } = useApp();
   const { u, rose } = useDerived();
+  const [msg, setMsg] = useState('');
+  const [nuovo, setNuovo] = useState('');
   const d = (S.dA + S.dB) / 2;
   const [team, setTeam] = useState(rose.teams[0]);
   const all = rose.teams
@@ -47,8 +67,32 @@ export function Rose() {
         <select id="rs" value={team} onChange={(e) => setTeam(e.target.value)} style={{ maxWidth: 420 }}>
           {rose.teams.map((t) => <option key={t}>{t}</option>)}
         </select>
-        <p className="hint">Clicca un nome per la spiegazione del valore e le correzioni manuali.</p>
-        <PlayerTable rows={rows} u={u} d={d} />
+        <RoleCount rows={rows.map((r) => r.p)} fuori={rose.fuori ?? {}} />
+        <div className="row" style={{ maxWidth: 720 }}>
+          <div>
+            <label htmlFor="add-p">Aggiungi un giocatore (draft, asta, svincolati)</label>
+            <select id="add-p" value={nuovo} onChange={(e) => setNuovo(e.target.value)}>
+              <option value="">Scegli tra gli svincolati…</option>
+              {freeAgents(u.players, u.owners).sort((a, b) => b.q - a.q).map((p) => <option key={p.nome} value={p.nome}>{p.nome} · {p.ruolo} · {p.squadra} · quot. {p.q}</option>)}
+            </select>
+          </div>
+          <button className="pri" onClick={() => { if (nuovo) { assignPlayer(nuovo, team, `Aggiunto ${nuovo} a ${team}`); setMsg(`${nuovo} aggiunto a ${team}`); setNuovo(''); } }}>Aggiungi</button>
+          {roseUndo.length > 0 && <button onClick={() => { const l = roseUndo.at(-1)!.label; undoRose(); setMsg(`Annullato: ${l}`); }}>Annulla: {roseUndo.at(-1)!.label}</button>}
+        </div>
+        {msg && <p className="ok" role="status">{msg}</p>}
+        <p className="hint">Clicca un nome per la spiegazione del valore, le correzioni manuali e le azioni sulla rosa (svincola, fuori rosa, sposta).</p>
+        <PlayerTable rows={rows} u={u} d={d} fuori={rose.fuori} actions={(p) => (
+          <>
+            <button onClick={() => { assignPlayer(p.nome, null, `Svincolato ${p.nome}`); setMsg(`${p.nome} svincolato: recupera metà della quotazione FM (${p.qf / 2} crediti)`); }}>Svincola</button>
+            <button onClick={() => { const e = toggleFuori(p.nome); setMsg(e ?? (rose.fuori?.[p.nome] ? `${p.nome} reintegrato in rosa` : `${p.nome} fuori rosa (max ${MAX_FUORI})`)); }}>
+              {rose.fuori?.[p.nome] ? 'Reintegra in rosa' : 'Metti fuori rosa'}
+            </button>
+            <select aria-label={`Sposta ${p.nome} in un'altra squadra`} value="" onChange={(e) => { if (e.target.value) { assignPlayer(p.nome, e.target.value, `Spostato ${p.nome} a ${e.target.value}`); setMsg(`${p.nome} spostato a ${e.target.value}`); } }} style={{ maxWidth: 260 }}>
+              <option value="">Sposta in…</option>
+              {rose.teams.filter((t) => t !== team).map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </>
+        )} />
       </div>
     </section>
   );

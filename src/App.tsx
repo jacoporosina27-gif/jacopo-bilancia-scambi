@@ -5,7 +5,8 @@ import { Taratura } from './pages/Taratura';
 import { Rose } from './pages/Rose';
 import { Svincolati } from './pages/Svincolati';
 import { Dati } from './pages/Dati';
-import { useDerived } from './store';
+import { staleSources, useApp, useDerived, adoptPublishedData } from './store';
+import { BASE_DATE } from './data/base';
 
 const PAGES = [
   ['scambio', 'Scambio', Valutatore],
@@ -13,7 +14,7 @@ const PAGES = [
   ['taratura', 'Taratura', Taratura],
   ['rose', 'Rose', Rose],
   ['svincolati', 'Svincolati', Svincolati],
-  ['dati', 'Aggiorna dati', Dati],
+  ['dati', 'Dati e regole', Dati],
 ] as const;
 
 const fromHash = () => location.hash.replace(/^#\/?/, '') || 'scambio';
@@ -26,6 +27,8 @@ export default function App() {
     return () => removeEventListener('hashchange', h);
   }, []);
   const { updatedAt } = useDerived();
+  const app = useApp();
+  const stale = staleSources(app);
   const Page = (PAGES.find((p) => p[0] === page) ?? PAGES[0])[2];
   return (
     <>
@@ -37,6 +40,14 @@ export default function App() {
           ))}
         </div>
       </nav>
+      {stale.length > 0 && (
+        <div className="banner" role="status">
+          <div className="wrap">
+            <span>Sono stati pubblicati dati più recenti (del {new Date(BASE_DATE).toLocaleDateString('it-IT')}) di quelli caricati in questo browser.</span>
+            <button className="pri" onClick={() => { if (confirm('Sostituire i dati di questo browser (listone, statistiche, rose, classifica) con quelli pubblicati? Pesi e correzioni restano.')) adoptPublishedData(); }}>Usa i dati pubblicati</button>
+          </div>
+        </div>
+      )}
       <main><Page /></main>
       <footer className="band foot">
         <div className="wrap hint">Dati aggiornati al {new Date(updatedAt).toLocaleDateString('it-IT')} (<a href="#/dati">aggiorna</a>) · rose, pesi e correzioni sono salvati in questo browser.</div>

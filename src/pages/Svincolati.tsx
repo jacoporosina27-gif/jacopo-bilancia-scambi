@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp, useDerived } from '../store';
+import { assignPlayer, useApp, useDerived } from '../store';
 import { freeAgents, value } from '../model/model';
 import { RUOLI, type Ruolo } from '../model/types';
 import { PlayerTable } from '../ui/PlayerTable';
@@ -7,7 +7,7 @@ import { f0 } from '../ui/format';
 
 export function Svincolati() {
   const { settings: S } = useApp();
-  const { u } = useDerived();
+  const { u, rose } = useDerived();
   const d = (S.dA + S.dB) / 2;
   const [ruolo, setRuolo] = useState<Ruolo | ''>('');
   const [n, setN] = useState(60);
@@ -39,7 +39,12 @@ export function Svincolati() {
             </select>
           </div>
         </div>
-        <PlayerTable rows={rows} u={u} d={d} />
+        <PlayerTable rows={rows} u={u} d={d} actions={(p) => (
+          <select aria-label={`Assegna ${p.nome} a una squadra`} value="" onChange={(e) => e.target.value && assignPlayer(p.nome, e.target.value, `Aggiunto ${p.nome} a ${e.target.value}`)} style={{ maxWidth: 300 }}>
+            <option value="">Assegna a una squadra (draft/asta)…</option>
+            {rose.teams.map((t) => <option key={t}>{t}</option>)}
+          </select>
+        )} />
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import type { Player } from '../model/types';
 import type { Universe } from '../model/model';
 import { breakdown } from '../model/model';
@@ -14,7 +14,7 @@ export interface Row {
 }
 
 /** Tabella giocatori con riga espandibile (spiegazione + correzioni). */
-export function PlayerTable({ rows, u, d, showOwner }: { rows: Row[]; u: Universe; d: number; showOwner?: boolean }) {
+export function PlayerTable({ rows, u, d, showOwner, actions, fuori }: { rows: Row[]; u: Universe; d: number; showOwner?: boolean; actions?: (p: Player) => ReactNode; fuori?: Record<string, boolean> }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="scroll">
@@ -38,6 +38,7 @@ export function PlayerTable({ rows, u, d, showOwner }: { rows: Row[]; u: Univers
                   <td>
                     <button className="link name" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : p.nome)}>{p.nome}</button>
                     {badge && <span className="tag acc">{badge}</span>}
+                    {fuori?.[p.nome] && <span className="tag">fuori rosa</span>}
                     {(tags.length > 0 || a?.nota) && <span className="tag" title={[...tags, a?.nota].filter(Boolean).join(' · ')}>✎</span>}
                   </td>
                   <td>{p.ruolo}</td><td>{p.squadra}</td>{showOwner && <td>{u.owners[p.nome] ?? '—'}</td>}
@@ -49,6 +50,7 @@ export function PlayerTable({ rows, u, d, showOwner }: { rows: Row[]; u: Univers
                 {isOpen && b && (
                   <tr className="detail"><td colSpan={showOwner ? 11 : 10}>
                     <PlayerExplain p={p} b={b} S={u.S} />
+                    {actions && <div className="row actions">{actions(p)}</div>}
                     <History nome={p.nome} />
                     <PlayerEditor p={p} adj={a} />
                   </td></tr>
