@@ -23,6 +23,9 @@ export interface Player {
   /** Stagione precedente: partite a voto e fantamedia (0 = non era in Serie A). */
   ppv: number;
   pfm: number;
+  /** Media voto stagione in corso e precedente (0 = non disponibile). */
+  mv: number;
+  pmv: number;
 }
 
 export type Mercato = 'nessuna' | 'estero' | 'trattativa' | 'serieA' | 'rinnovato';

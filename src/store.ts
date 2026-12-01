@@ -1,5 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { BASE_DATE, BASE_PLAYERS, BASE_ROSE, BASE_SOURCES, type Rose } from './data/base';
+import { formaGiocatori, type VotiGiornate } from './import/forma';
+import type { StatRow } from './import/parsers';
 import { buildPlayers, type Aliases, type FcoRow, type FmRow, type MatchResult, type Stats } from './import/listone';
 import { defaultSettings, makeUniverse, type Universe } from './model/model';
 import type { Player, PlayerAdj, Settings, Side } from './model/types';
@@ -10,14 +12,18 @@ export interface DataSet {
   fm: FmRow[] | null;
   stats: Record<string, Stats> | null;
   rose: Rose | null;
+  /** Righe della stagione precedente (per riagganciare per Id ad ogni import della stagione in corso). */
+  statsPrev: StatRow[] | null;
+  /** Voti delle singole giornate (per la forma). */
+  voti: VotiGiornate;
   /** Data dell'ultimo import per fonte (YYYY-MM-DD). */
-  dates: { fco?: string; fm?: string; rose?: string; stats?: string };
+  dates: { fco?: string; fm?: string; rose?: string; stats?: string; statsPrev?: string; voti?: string };
 }
 
 /** Storico quotazioni: nome → [data, quotazione, quotazione FM][] */
 export type History = Record<string, [string, number, number][]>;
 
-export const EMPTY_DATA: DataSet = { fco: null, fm: null, stats: null, rose: null, dates: {} };
+export const EMPTY_DATA: DataSet = { fco: null, fm: null, stats: null, rose: null, statsPrev: null, voti: {}, dates: {} };
 
 export interface AppState {
   v: 1;
@@ -98,6 +104,8 @@ export interface Derived {
   /** Data più recente tra gli aggiornamenti. */
   updatedAt: string;
   squadre: string[];
+  /** Forma calcolata dai voti delle giornate importate. */
+  forma: Record<string, number>;
   u: Universe;
 }
 
@@ -113,13 +121,18 @@ export function useDerived(): Derived {
   return useMemo(() => {
     const rose = s.data.rose ?? BASE_ROSE;
     const dates = Object.values(s.data.dates).filter(Boolean) as string[];
+    const forma = formaGiocatori(s.data.voti, built.players);
+    // la forma manuale (se impostata) prevale su quella calcolata
+    const adj = { ...s.adj };
+    for (const [n, f] of Object.entries(forma)) if (adj[n]?.forma == null) adj[n] = { ...adj[n], forma: f };
     return {
+      forma,
       players: built.players,
       match: built.match,
       rose,
       updatedAt: [BASE_DATE, ...dates].sort().at(-1)!,
       squadre: squadreDi(built.players),
-      u: makeUniverse(built.players, rose.owners, s.adj, s.settings),
+      u: makeUniverse(built.players, rose.owners, adj, s.settings),
     };
   }, [built, s.data, s.adj, s.settings]);
 }
@@ -150,9 +163,9 @@ export function historyOf(h: History, nome: string): [string, number, number][] 
 }
 
 /** Applica nuovi dati importati e registra lo storico. */
-export function applyData(patch: Partial<Omit<DataSet, 'dates'>>, source: keyof DataSet['dates'], date = today()) {
+export function applyData(patch: Partial<Omit<DataSet, 'dates'>>, source: keyof DataSet['dates'] | null, date = today()) {
   setState((s) => {
-    const data: DataSet = { ...s.data, ...patch, dates: { ...s.data.dates, [source]: date } };
+    const data: DataSet = { ...s.data, ...patch, dates: source ? { ...s.data.dates, [source]: date } : s.data.dates };
     const { players } = buildDerived(data, s.aliases);
     const history = source === 'fco' || source === 'fm' ? appendHistory(s.history, players, date) : s.history;
     return { ...s, data, history };
@@ -185,4 +198,50 @@ export function setAdj(nome: string, patch: Partial<PlayerAdj>) {
 
 export function setSettings(patch: Partial<Settings>) {
   setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+}
+
+// ---------------------------------------------------------------------------
+// Configurazione condivisibile (JSON)
+// ---------------------------------------------------------------------------
+
+export interface ConfigFile {
+  app: 'bilancia-scambi';
+  versione: 1;
+  esportato: string;
+  settings: Settings;
+  adj: Record<string, PlayerAdj>;
+  aliases: Aliases;
+  calSwap: AppState['calSwap'];
+  /** facoltativi: dati importati e storico */
+  data?: DataSet;
+  history?: History;
+}
+
+export function exportConfig(withData: boolean): ConfigFile {
+  const s = getState();
+  return {
+    app: 'bilancia-scambi',
+    versione: 1,
+    esportato: new Date().toISOString(),
+    settings: s.settings,
+    adj: s.adj,
+    aliases: s.aliases,
+    calSwap: s.calSwap,
+    ...(withData ? { data: s.data, history: s.history } : {}),
+  };
+}
+
+export function parseConfig(text: string): ConfigFile {
+  const c = JSON.parse(text) as ConfigFile;
+  if (c?.app !== 'bilancia-scambi' || !c.settings) throw new Error('Il file non è una configurazione della Bilancia degli scambi');
+  return c;
+}
+
+export function importConfig(c: ConfigFile, parts: { settings: boolean; adj: boolean; data: boolean }) {
+  setState((s) => ({
+    ...s,
+    ...(parts.settings ? { settings: { ...s.settings, ...c.settings, rel: { ...s.settings.rel, ...c.settings.rel } }, calSwap: c.calSwap ?? s.calSwap } : {}),
+    ...(parts.adj ? { adj: c.adj ?? {}, aliases: { ...s.aliases, ...(c.aliases ?? {}) } } : {}),
+    ...(parts.data && c.data ? { data: { ...EMPTY_DATA, ...c.data }, history: c.history ?? s.history } : {}),
+  }));
 }

@@ -16,7 +16,7 @@ export function PlayerExplain({ p, b, S }: { p: Player; b: Breakdown; S: Setting
   return (
     <div className="explain">
       <div className="s">
-        Statistiche: {p.pv}/{p.g} partite a voto (scorsa stagione {p.ppv}/38), fantamedia {p.fm || '–'} · titolarità{' '}
+        Statistiche: {p.pv}/{p.g} partite a voto (scorsa stagione {p.ppv}/38), media voto {p.mv || '–'}, fantamedia {p.fm || '–'} · titolarità{' '}
         {pct(b.stat.tit)} · quotazione da statistiche {f0(b.stat.qs)}
       </div>
       <ul className="parts">

@@ -17,6 +17,9 @@ Gira tutta nel browser, senza server: pesi, correzioni e rose restano salvati ne
   - Quotazioni FantaMaster (`.pdf` esportato da FantaMaster, oppure `.csv`/`.xlsx` con colonne Nome, Squadra, Ruolo, Quotazione): ruoli, squadra e valore di svincolo.
   - Rose della lega (`.xlsx` esportato dall'app della lega).
   - Abbinamento nomi tra le due fonti (squadra + cognome, iniziale per gli omonimi); i giocatori rimasti senza coppia si abbinano a mano e restano salvati come alias.
+  - Statistiche Fantacalcio.it (`.xlsx`, foglio "Tutti"): stagione in corso ogni settimana, stagione precedente una volta (si aggancia per Id).
+  - Voti delle singole giornate (Excel della sezione Voti): calcolano la forma, cioè la fantamedia delle ultime 5 contro quella stagionale, max ±15% sulla stagione in corso. Una forma impostata a mano prevale.
+  - Esporta/importa la configurazione (pesi, correzioni, alias, volendo anche dati e storico) in JSON da condividere con la lega.
   - Ogni import delle quotazioni finisce nello storico, visibile nella scheda del giocatore (pagine Rose, Svincolati e Scambio → Correzioni).
 
 ## Comandi

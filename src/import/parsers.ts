@@ -168,7 +168,10 @@ export interface StatRow {
   id: string;
   nome: string;
   squadra: string;
+  /** ruolo Fantacalcio.it: usato solo per l'abbinamento, mai come ruolo ufficiale */
+  r: string;
   pv: number;
+  mv: number;
   fm: number;
   gf: number;
   ass: number;
@@ -187,11 +190,63 @@ export function parseStatsWorkbook(wb: XLSX.WorkBook): { rows: StatRow[]; stagio
       id: str(r[col['id']]),
       nome,
       squadra: str(r[col['squadra']]),
+      r: str(r[col['r']]),
       pv: numOr(r[col['pv']]),
+      mv: numOr(r[col['mv']]),
       fm: numOr(r[col['fm']]),
       gf: numOr(r[col['gf']]),
       ass: numOr(r[col['ass']]),
     });
   }
   return { rows: out, stagione };
+}
+
+// ---------------------------------------------------------------------------
+// Voti di una giornata (Excel della sezione Voti di Fantacalcio.it)
+// Formato atteso: blocchi per squadra (riga con il nome della squadra, poi intestazioni
+// Cod./Ruolo/Nome/Voto/Gf/Gs/Rp/Rs/Rf/Au/Amm/Esp/Ass, poi i giocatori). "6*" = senza voto.
+// Accetta anche un foglio unico con colonne Nome, Squadra, Voto (e i bonus).
+// ---------------------------------------------------------------------------
+export interface VotoRow {
+  nome: string;
+  squadra: string;
+  voto: number;
+  /** fantavoto con bonus/malus standard */
+  fv: number;
+}
+
+export const BONUS = { gf: 3, gs: -1, rp: 3, rs: -3, au: -2, amm: -0.5, esp: -1, ass: 1 };
+
+export function parseVotiWorkbook(wb: XLSX.WorkBook, fileName = ''): { giornata: number; rows: VotoRow[] } {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = rowsOf(ws);
+  const title = rows.slice(0, 3).map((r) => r.map(str).join(' ')).join(' ') + ' ' + fileName;
+  const gm = /giornata[\s_-]*(\d+)/i.exec(title);
+  const out: VotoRow[] = [];
+  let team = '';
+  let col: Record<string, number> | null = null;
+  for (const r of rows) {
+    const cells = r.map(str);
+    const low = cells.map((c) => c.toLowerCase());
+    if (low.includes('nome') && low.includes('voto')) {
+      col = Object.fromEntries(low.map((x, j) => [x, j]).filter(([x]) => x));
+      continue;
+    }
+    const nonEmpty = cells.filter(Boolean);
+    if (nonEmpty.length === 1 && !/\d/.test(nonEmpty[0])) {
+      team = nonEmpty[0];
+      continue;
+    }
+    if (!col) continue;
+    const nome = cells[col['nome']];
+    const votoS = cells[col['voto']];
+    if (!nome || !votoS || votoS.includes('*')) continue;
+    const voto = numOr(votoS, NaN);
+    if (!Number.isFinite(voto)) continue;
+    const g = (k: string) => numOr(r[col![k]]);
+    const fv = voto + BONUS.gf * g('gf') + BONUS.gs * g('gs') + BONUS.rp * g('rp') + BONUS.rs * g('rs') + BONUS.au * g('au') + BONUS.amm * g('amm') + BONUS.esp * g('esp') + BONUS.ass * g('ass');
+    out.push({ nome, squadra: col['squadra'] != null ? cells[col['squadra']] : team, voto, fv });
+  }
+  if (!out.length) throw new Error('Nessun voto trovato: servono le colonne Nome e Voto');
+  return { giornata: gm ? Number(gm[1]) : 0, rows: out };
 }

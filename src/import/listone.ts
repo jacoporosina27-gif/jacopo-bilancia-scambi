@@ -25,9 +25,12 @@ export interface Stats {
   fm: number;
   ppv: number;
   pfm: number;
+  /** Media voto (senza bonus/malus), stagione in corso e precedente. */
+  mv: number;
+  pmv: number;
 }
 
-export const EMPTY_STATS: Stats = { fcId: '', pv: 0, g: 0, fm: 0, ppv: 0, pfm: 0 };
+export const EMPTY_STATS: Stats = { fcId: '', pv: 0, g: 0, fm: 0, ppv: 0, pfm: 0, mv: 0, pmv: 0 };
 
 /** Alias manuali: nome FantaMaster → nome completo Fantacalcio-Online. */
 export type Aliases = Record<string, string>;
@@ -50,8 +53,8 @@ const tokens = (s: string) =>
 
 /** Parola in maiuscolo (tollera lettere accentate minuscole, es. "DOUCOURé"). */
 const isUpperWord = (w: string) => {
-  const b = w.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return b.length > 1 ? b.slice(0, -1) === b.slice(0, -1).toUpperCase() && b !== b.toLowerCase() : b === b.toUpperCase() && b !== b.toLowerCase();
+  const b = w.replace(/[à-ÿ]/g, '');
+  return b.length > 0 && b === b.toUpperCase() && b !== b.toLowerCase();
 };
 
 /** "MARTINEZ Lautaro" → cognome "MARTINEZ", nome "Lautaro"; "DE SOUZA JÚNIOR Robson" → cognome "DE SOUZA JÚNIOR". */

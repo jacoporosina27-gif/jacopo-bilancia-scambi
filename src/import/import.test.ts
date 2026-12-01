@@ -61,3 +61,33 @@ describe('import dai file originali', async () => {
     expect(rose.crediti['Rosina Kings']).toBe(7);
   });
 });
+
+describe('statistiche Fantacalcio.it', async () => {
+  const { parseStatsWorkbook } = await import('./parsers');
+  const { buildStats } = await import('./stats');
+  const { BASE_PLAYERS } = await import('../data/base');
+  const cur = parseStatsWorkbook(wb('statistiche_fantacalcio_2026_27.xlsx'));
+  const prev = parseStatsWorkbook(wb('statistiche_fantacalcio_2025_26.xlsx'));
+  const res = buildStats(BASE_PLAYERS, cur.rows, prev.rows);
+
+  it('riconosce la stagione dal titolo', () => {
+    expect(cur.stagione).toBe('2026/27');
+    expect(prev.stagione).toBe('2025/26');
+  });
+
+  it('ricostruisce le colonne statistiche del listone', () => {
+    const wrong: string[] = [];
+    for (const r of csv) {
+      const nome = r.nome || BASE_PLAYERS.find((p) => p.nomeCompleto === r.nome_completo)!.nome;
+      const s = res.stats[nome];
+      const exp = [+r.pv_2026_27 || 0, +r.giornate_squadra || 0, +r.fm_2026_27 || 0, +r.pv_2025_26 || 0, +r.fm_2025_26 || 0];
+      const got = [s.pv, s.g, s.fm, s.ppv, s.pfm];
+      if (exp.join() !== got.join()) wrong.push(`${nome}: atteso ${exp.join('/')} ottenuto ${got.join('/')}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('Martinez L: 6/12 partite, 30 la scorsa stagione', () => {
+    expect(res.stats['Martinez L']).toMatchObject({ pv: 6, g: 12, fm: 9.08, ppv: 30, pfm: 8.25, mv: 6.75 });
+  });
+});

@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { applyData, buildDerived, setAlias, setState, today, useApp, useDerived, type DataSet } from '../store';
+import { applyData, buildDerived, exportConfig, importConfig, parseConfig, setAlias, setState, today, useApp, useDerived, type ConfigFile, type DataSet } from '../store';
+import { BASE_SOURCES } from '../data/base';
+import type { Stats } from '../import/listone';
 import type { RoseImport } from '../import/parsers';
 import type { FcoRow, FmRow } from '../import/listone';
 import type { Player } from '../model/types';
@@ -8,8 +10,10 @@ import { BASE_DATE } from '../data/base';
 
 const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString('it-IT') : `${new Date(BASE_DATE).toLocaleDateString('it-IT')} (dati inclusi)`);
 
+type Kind = 'fco' | 'fm' | 'rose' | 'stats' | 'statsPrev' | 'voti';
+
 interface Pending {
-  kind: 'fco' | 'fm' | 'rose';
+  kind: Kind;
   file: string;
   patch: Partial<Omit<DataSet, 'dates'>>;
   summary: ReactNode;
@@ -23,7 +27,7 @@ export function Dati() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function load(kind: Pending['kind'], f: File) {
+  async function load(kind: Kind, f: File) {
     setError('');
     setPending(null);
     setBusy(true);
@@ -37,6 +41,32 @@ export function Dati() {
         const rows: FmRow[] = f.name.toLowerCase().endsWith('.pdf') ? parseFmLines(await pdfToLines(buf)) : parseFmWorkbook(readWorkbook(buf));
         if (!rows.length) throw new Error('Nessun giocatore trovato: il PDF deve avere il testo estraibile (non una scansione)');
         setPending({ kind, file: f.name, patch: { fm: rows }, summary: diffSummary(players, { ...data, fm: rows }, aliases) });
+      } else if (kind === 'stats' || kind === 'statsPrev') {
+        const { parseStatsWorkbook } = await import('../import/parsers');
+        const { buildStats, relinkPrevious } = await import('../import/stats');
+        const { rows, stagione } = parseStatsWorkbook(readWorkbook(buf));
+        const current: Record<string, Stats> = data.stats ?? BASE_SOURCES.stats;
+        if (kind === 'stats') {
+          const res = buildStats(players, rows, data.statsPrev, current);
+          setPending({ kind, file: f.name, patch: { stats: res.stats }, summary: statsSummary(players, current, res.stats, stagione, res.senzaStat.length, res.righeOrfane.map((r) => `${r.nome} (${r.squadra})`)) });
+        } else {
+          const st = relinkPrevious(current, rows);
+          const linked = Object.values(st).filter((x) => x.ppv > 0).length;
+          setPending({ kind, file: f.name, patch: { stats: st, statsPrev: rows }, summary: <p>Stagione {stagione || '?'}: {rows.length} righe · {linked} giocatori del listone agganciati per Id con presenze nella stagione precedente.</p> });
+        }
+      } else if (kind === 'voti') {
+        const { parseVotiWorkbook } = await import('../import/parsers');
+        const { attachVoti } = await import('../import/forma');
+        const { giornata, rows } = parseVotiWorkbook(readWorkbook(buf), f.name);
+        const g = giornata || Number(prompt('Numero della giornata?') || 0);
+        if (!g) throw new Error('Numero della giornata non trovato nel file');
+        const { voti, orfani } = attachVoti(rows, players);
+        setPending({ kind, file: f.name, patch: { voti: { ...data.voti, [g]: voti } }, summary: (
+          <div>
+            <p>Giornata {g}: {rows.length} voti · {Object.keys(voti).length} abbinati ai giocatori del listone{data.voti[g] ? ' · sostituisce la giornata già caricata' : ''}.</p>
+            {orfani.length > 0 && <p className="s">Non abbinati: {orfani.slice(0, 40).map((r) => `${r.nome} (${r.squadra})`).join(', ')}{orfani.length > 40 ? '…' : ''}</p>}
+          </div>
+        ) });
       } else {
         const r = parseRoseWorkbook(readWorkbook(buf));
         const nuovo: Rose = { owners: r.owners, teams: r.teams, crediti: r.crediti };
@@ -53,13 +83,16 @@ export function Dati() {
     setState((s) => {
       const dates = { ...s.data.dates };
       delete dates[k];
-      return { ...s, data: { ...s.data, [k]: null, dates } };
+      return { ...s, data: { ...s.data, [k]: k === 'voti' ? {} : null, dates } };
     });
 
-  const sources: [Pending['kind'], string, string, string][] = [
+  const sources: [Kind, string, string, string][] = [
     ['fco', 'Listone Fantacalcio-Online', '.xlsx', 'Aggiorna età e quotazione (rendimento). Stesso formato di quotazioni_fantacalcio_online.xlsx.'],
     ['fm', 'Quotazioni e ruoli FantaMaster', '.pdf,.csv,.xlsx', 'Aggiorna ruoli, squadra e quotazione FantaMaster (valore di svincolo). PDF esportato da FantaMaster oppure CSV/Excel con colonne Nome, Squadra, Ruolo, Quotazione.'],
     ['rose', 'Rose della lega', '.xlsx', "Export dall'app della lega: un foglio per squadra, riga 1 \"NOME SQUADRA (X MILIONI)\"."],
+    ['stats', 'Statistiche stagione in corso', '.xlsx', 'Statistiche Fantacalcio.it (foglio "Tutti"): partite a voto, media voto, fantamedia. Ogni settimana.'],
+    ['statsPrev', 'Statistiche stagione precedente', '.xlsx', 'Stesso formato, stagione scorsa: si aggancia per Id. Una volta a inizio stagione.'],
+    ['voti', 'Voti di una giornata (forma)', '.xlsx', 'Excel della sezione Voti di Fantacalcio.it, una giornata per file. Servono almeno 3 giornate: la forma confronta le ultime 5 con la fantamedia stagionale (max ±15%).'],
   ];
 
   return (
@@ -84,7 +117,9 @@ export function Dati() {
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) load(k, f); e.target.value = ''; }} />
                 <span>Scegli file…</span>
               </label>
-              {data[k] && <button className="link" onClick={() => reset(k)}>Torna ai dati inclusi nell'app</button>}
+              {k === 'voti'
+                ? Object.keys(data.voti).length > 0 && <VotiList />
+                : data[k] && <button className="link" onClick={() => reset(k)}>{k === 'statsPrev' ? 'Rimuovi' : "Torna ai dati inclusi nell'app"}</button>}
             </div>
           ))}
         </div>
@@ -100,6 +135,9 @@ export function Dati() {
             </div>
           </div>
         )}
+
+        <h2 style={{ marginTop: 32 }}>Condividi la configurazione</h2>
+        <ConfigBox />
 
         <h2 style={{ marginTop: 32 }}>Abbinamento nomi</h2>
         <p className="hint">
@@ -232,6 +270,98 @@ function roseSummary(players: Player[], prev: Rose, r: RoseImport): ReactNode {
       {added.length > 0 && <p className="s">Nuovi in rosa: {added.join(', ')}</p>}
       {removed.length > 0 && <p className="s">Usciti dalle rose: {removed.join(', ')}</p>}
       {missing.length > 0 && <p className="err">Non trovati nel listone (non verranno valutati finché non aggiorni FantaMaster): {missing.join(', ')}</p>}
+    </div>
+  );
+}
+
+function VotiList() {
+  const { data } = useApp();
+  const { forma } = useDerived();
+  const gs = Object.keys(data.voti).map(Number).sort((a, b) => a - b);
+  const top = Object.entries(forma).sort((a, b) => b[1] - a[1]);
+  return (
+    <div className="s">
+      Giornate caricate: {gs.map((g) => (
+        <span key={g} className="tag">{g} <button className="link" aria-label={`Rimuovi giornata ${g}`}
+          onClick={() => setState((s) => { const v = { ...s.data.voti }; delete v[g]; return { ...s, data: { ...s.data, voti: v } }; })}>✕</button></span>
+      ))}
+      {top.length > 0 && <div>In forma: {top.filter(([, f]) => f > 0).slice(0, 5).map(([n, f]) => `${n} +${Math.round(f * 100)}%`).join(', ') || '—'} · Fuori forma: {top.slice(-5).reverse().filter(([, f]) => f < 0).map(([n, f]) => `${n} ${Math.round(f * 100)}%`).join(', ') || '—'}</div>}
+    </div>
+  );
+}
+
+function download(name: string, text: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function ConfigBox() {
+  const [cfg, setCfg] = useState<ConfigFile | null>(null);
+  const [parts, setParts] = useState({ settings: true, adj: true, data: false });
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState('');
+  return (
+    <div className="card">
+      <p className="hint">Esporta pesi, correzioni dei giocatori (infortuni, prestiti, voci di mercato, ±30%) e alias in un file JSON da mandare alla lega. Chi lo importa vede gli stessi valori.</p>
+      <div className="row">
+        <button className="pri" onClick={() => download(`bilancia-config-${today()}.json`, JSON.stringify(exportConfig(false), null, 1))}>Esporta configurazione</button>
+        <button onClick={() => download(`bilancia-completa-${today()}.json`, JSON.stringify(exportConfig(true)))}>Esporta anche dati e storico</button>
+        <label className="file" style={{ flex: '0 0 auto', marginTop: 0 }}>
+          <input type="file" accept=".json,application/json" onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            setErr(''); setDone('');
+            if (!f) return;
+            try { const c = parseConfig(await f.text()); setCfg(c); setParts({ settings: true, adj: true, data: !!c.data }); }
+            catch (x) { setErr(x instanceof Error ? x.message : String(x)); }
+          }} />
+          <span>Importa da file…</span>
+        </label>
+      </div>
+      {err && <p className="err" role="alert">{err}</p>}
+      {done && <p className="ok" role="status">{done}</p>}
+      {cfg && (
+        <div className="pending card" style={{ marginTop: 12 }}>
+          <b>File del {new Date(cfg.esportato).toLocaleString('it-IT')}</b>
+          <label className="chk"><input type="checkbox" checked={parts.settings} onChange={(e) => setParts({ ...parts, settings: e.target.checked })} /> Pesi e rischio retrocessione</label>
+          <label className="chk"><input type="checkbox" checked={parts.adj} onChange={(e) => setParts({ ...parts, adj: e.target.checked })} /> Correzioni di {Object.keys(cfg.adj ?? {}).length} giocatori e {Object.keys(cfg.aliases ?? {}).length} alias (sostituiscono le tue)</label>
+          {cfg.data && <label className="chk"><input type="checkbox" checked={parts.data} onChange={(e) => setParts({ ...parts, data: e.target.checked })} /> Dati importati e storico quotazioni (sostituiscono i tuoi)</label>}
+          <div className="row">
+            <button className="pri" onClick={() => { importConfig(cfg, parts); setCfg(null); setDone('Configurazione importata.'); }}>Applica</button>
+            <button onClick={() => setCfg(null)}>Annulla</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function statsSummary(players: Player[], before: Record<string, Stats>, after: Record<string, Stats>, stagione: string, senza: number, orfane: string[]): ReactNode {
+  const ch = players
+    .map((p) => ({ p, a: before[p.nome], b: after[p.nome] }))
+    .filter(({ a, b }) => b && (!a || a.pv !== b.pv || a.fm !== b.fm));
+  return (
+    <div>
+      <p>Stagione {stagione || '?'} · {players.length - senza} giocatori con statistiche · {senza} senza riga (non hanno giocato o non abbinati) · {ch.length} con presenze o fantamedia cambiate</p>
+      {ch.length > 0 && (
+        <div className="scroll">
+          <table className="compact">
+            <thead><tr><th>Giocatore</th><th>Squadra</th><th className="num">Partite a voto</th><th className="num">Media voto</th><th className="num">Fantamedia</th></tr></thead>
+            <tbody>
+              {ch.sort((x, y) => Math.abs(y.b.fm - (y.a?.fm ?? 0)) - Math.abs(x.b.fm - (x.a?.fm ?? 0))).slice(0, 12).map(({ p, a, b }) => (
+                <tr key={p.nome}><td>{p.nome}</td><td>{p.squadra}</td>
+                  <td className="num">{a?.pv ?? 0}/{a?.g ?? 0} → <b>{b.pv}/{b.g}</b></td>
+                  <td className="num">{a?.mv || '–'} → <b>{b.mv || '–'}</b></td>
+                  <td className="num">{a?.fm || '–'} → <b>{b.fm || '–'}</b></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {orfane.length > 0 && <p className="s">Righe non abbinate a nessun giocatore del listone ({orfane.length}): {orfane.slice(0, 40).join(', ')}{orfane.length > 40 ? '…' : ''}</p>}
     </div>
   );
 }

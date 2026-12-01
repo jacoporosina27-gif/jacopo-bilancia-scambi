@@ -31,6 +31,8 @@ export function parseListoneSources(csv: string): CsvSources {
       fm: num(r.fm_2026_27),
       ppv: num(r.pv_2025_26),
       pfm: num(r.fm_2025_26),
+      mv: num(r.mv_2026_27),
+      pmv: num(r.mv_2025_26),
     };
   }
   return out;
