@@ -1,0 +1,56 @@
+# Bilancia degli scambi – fanta pluriennale
+
+Web app che valuta se uno scambio della lega è equilibrato. Conta rendimento, età,
+probabilità di restare in Serie A, valore di svincolo FantaMaster, pick e crediti.
+Gira tutta nel browser, senza server: pesi, correzioni e rose restano salvati nel browser di chi la usa.
+
+## Pagine
+- **Scambio**: scegli le due squadre e aggiungi quello che cede ognuna (giocatori, pick, pick swap, crediti).
+  Per ogni giocatore vedi la spiegazione del valore e puoi aggiungere correzioni: prestito da club estero,
+  giornate saltate, titolarità, voci di mercato, forma, correzione ±30% con nota.
+- **Pesi**: cursori del modello, rischio retrocessione per squadra, "Ripristina default".
+- **Taratura**: i 6 scambi storici con il giudizio del modello, che si aggiorna muovendo i pesi.
+- **Rose**: classifica delle rose per valore e dettaglio giocatore per giocatore.
+- **Svincolati**: classifica per valore; i primi 20 corrispondono al valore delle pick 1–20.
+
+## Comandi
+Serve [Node.js](https://nodejs.org) 20 o più recente.
+
+```bash
+npm install          # solo la prima volta
+npm run dev          # avvia l'app su http://localhost:5173
+npm test             # esegue i test del modello
+npm run build        # crea la versione da pubblicare nella cartella dist/
+npm run build:single # crea un unico file dist-single/index.html da mandare a mano
+```
+
+## Pubblicare
+### GitHub Pages (consigliato)
+1. Crea un repository su GitHub e carica questa cartella (`git push` sul ramo `main`).
+2. Su GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. A ogni push il workflow `.github/workflows/deploy.yml` esegue i test, costruisce l'app e la pubblica
+   su `https://<utente>.github.io/<repository>/`.
+
+### Netlify
+Su app.netlify.com: "Add new site → Import from Git", scegli il repository.
+Build command `npm run build`, publish directory `dist`.
+In alternativa trascina la cartella `dist/` su app.netlify.com/drop.
+
+## Dove sono le cose
+| Percorso | Contenuto |
+|---|---|
+| `src/model/model.ts` | Il modello (curva età, permanenza, statistiche, valore, pick, verdetto) |
+| `src/model/model.test.ts` | Test: scambi storici uguali al prototipo, Martinez L, proprietà del modello |
+| `src/data/base.ts` | Lettura dei CSV/JSON in `dati/`, i dati inclusi nell'app |
+| `src/store.ts` | Stato dell'app e salvataggio nel browser (`localStorage`) |
+| `src/pages/` | Le pagine |
+| `dati/` | Listone, rose, scambi storici e file sorgente originali |
+| `prototipo/bilancia.html` | Prototipo di riferimento |
+
+Per aggiornare i dati inclusi nell'app senza import, sostituisci i CSV in `dati/` mantenendo le stesse colonne.
+
+## Note sul modello
+- Ogni elemento è valutato con lo **sconto della squadra che lo riceve**, per giocatori, pick e swap
+  (il prototipo usava lo sconto di chi cede per i giocatori). Con i default (0.8 per entrambe) non cambia nulla.
+- Portieri: opzione "curva età spostata di N anni" nei pesi, a 0 di default.
+- Pick swap: chi lo ottiene riceve `valore(pick migliore) − valore(pick propria)`; se ha già la pick migliore vale 0.

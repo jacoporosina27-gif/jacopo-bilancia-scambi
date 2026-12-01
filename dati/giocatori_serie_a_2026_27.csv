@@ -1,0 +1,603 @@
+nome,nome_completo,squadra,ruolo,trequartista,eta,quotazione,quotazione_fantamaster,prestito,scadenza_contratto,note,fantacalcio_id,pv_2026_27,giornate_squadra,fm_2026_27,gol_2026_27,assist_2026_27,pv_2025_26,fm_2025_26,titolarita_stimata,quotazione_da_statistiche
+Malen,MALEN Donyell,Roma,A,NO,27,68,40,,,,5585,12,13,10.25,13,3,18,8.97,0.81,54.3
+Thuram,THURAM Marcus,Inter,A,NO,29,57,38,,,,4871,12,12,9,8,3,29,7.95,0.94,50.3
+Martinez L,MARTINEZ Lautaro,Inter,A,NO,29,53,31,,,,2764,6,12,9.08,5,0,30,8.25,0.58,29.2
+Nico Paz,PAZ Nico,Como,C,SI,22,48,35,,,,6875,12,13,7.71,4,4,35,7.3,0.92,36.9
+Hojlund,HOJLUND Rasmus,Napoli,A,NO,23,45,27,,,,6052,12,12,6.83,3,0,33,7.44,0.97,32.4
+Douvikas,DOUVIKAS Tasos,Como,A,NO,27,44,30,,,,7017,13,13,7.92,7,0,36,7.38,0.99,42.3
+Pulisic,PULISIC Christian,Milan,C,SI,28,44,32,,,,2423,10,13,8,5,1,27,7.07,0.75,31.2
+Ramos G,RAMOS Goncalo Matias,Milan,A,NO,25,44,29,,,,6397,13,13,6.58,3,2,,,0.84,24.5
+Rabiot,RABIOT Adrien,Milan,C,NO,31,43,33,,,,2379,11,13,8.86,6,6,29,6.98,0.82,41.6
+Krstovic,KRSTOVIC Nikola,Atalanta,A,NO,26,41,20,,,,6435,13,13,8.19,8,2,32,7.19,0.96,43.0
+Woltemade,WOLTEMADE Nick,Juventus,A,NO,24,41,22,,,,6752,10,13,6.75,2,1,,,0.68,21.0
+Kolo Muani,KOLO MUANI Randal,Juventus,A,NO,28,39,23,,,,5951,13,13,6.04,2,2,,,0.84,19.6
+Calhanoglu,CALHANOGLU Hakan,Inter,C,NO,32,38,28,,,,2194,10,12,7.2,3,0,22,7.64,0.77,26.7
+McTominay,MCTOMINAY Scott,Napoli,C,NO,30,38,30,,,,4777,10,12,6.95,3,0,33,7.26,0.84,26.7
+Soule,SOULE Matias,Roma,C,SI,23,36,31,,,,5734,13,13,8,5,3,32,6.83,0.96,40.2
+Esposito F,ESPOSITO FP Francesco Pio,Inter,A,NO,21,35,18,,,,7071,11,12,8.18,6,1,31,7.02,0.89,38.9
+Rodrigo Mora,MORA CARVALHO Rodrigo,Roma,C,SI,19,34,22,,,,7556,11,13,8.09,5,1,,,0.74,32.8
+De Ketelaere,DE KETELAERE Charles,Atalanta,C,SI,25,33,22,,,,5995,13,13,6.81,3,2,31,6.6,0.95,27.1
+Orsolini,ORSOLINI Riccardo,Bologna,C,SI,29,33,21,,,,2167,7,13,7.07,2,0,34,6.76,0.63,19.0
+Baturina,BATURINA Martin,Como,C,SI,23,33,23,,,,7126,12,13,6.79,3,0,25,7.14,0.85,25.3
+Kean,KEAN Moise,Como,A,NO,26,33,19,,,,2097,4,13,6.25,0,1,26,6.77,0.41,11.3
+De Bruyne,DE BRUYNE Kevin,Napoli,C,SI,35,33,20,,,,2517,12,12,7.21,4,1,17,7.24,0.86,29.3
+Zaccagni,ZACCAGNI Mattia,Lazio,C,SI,31,32,23,,,,632,11,13,7.23,2,7,26,5.96,0.8,24.7
+Simeone,SIMEONE Giovanni,Torino,A,NO,31,31,14,,,,2061,13,13,6.65,2,1,32,7.09,0.96,29.8
+Scamacca,SCAMACCA Gianluca,Atalanta,A,NO,27,30,14,,,,2137,7,13,6.36,1,0,22,7.55,0.55,16.5
+Da Cunha,DA CUNHA Lucas,Como,C,NO,25,30,20,,,,5559,13,13,6.69,2,0,35,6.91,0.98,27.6
+Dimarco,DIMARCO Federico,Inter,D,NO,29,30,25,,,,254,12,12,6.33,0,2,35,7.64,0.98,23.2
+Lauriente',LAURIENTE Armand,Sassuolo,A,SI,28,30,17,,,,6060,13,13,6.58,2,1,37,6.99,0.99,30.1
+Mastantuono,MASTANTUONO Franco,Fiorentina,C,SI,19,29,17,,,,7078,13,13,6.88,4,0,,,0.84,24.9
+Barella,BARELLA Nicolò,Inter,C,NO,29,29,23,,,,1870,12,12,6.62,1,2,34,6.71,0.97,26.0
+Isaksen,ISAKSEN Gustav,Lazio,C,SI,25,29,22,,,,6398,12,13,7.96,5,2,27,6.63,0.87,35.4
+Diego Moreira,DA SILVA MOREIRA Diego Manuel Jadon,Milan,C,SI,22,29,22,,,,6372,9,13,8.5,4,4,,,0.63,30.3
+Varela G,VARELA Gustavo Miguel Pereira De Sousa,Monza,A,NO,21,29,14,,,,7523,12,13,9.62,11,1,,,0.79,48.3
+Castro S,CASTRO Santiago,Roma,A,NO,22,29,19,,,,6572,9,13,7,2,1,35,6.51,0.75,24.0
+Dybala,DYBALA Paulo,Roma,A,SI,33,29,18,,,,309,8,13,7.19,0,4,21,6.74,0.6,20.5
+Berardi,BERARDI Domenico,Sassuolo,A,SI,32,29,16,,,,531,11,13,6.18,2,0,26,7.19,0.8,21.8
+Davis,DAVIS Keinan,Udinese,A,NO,28,29,16,,,,5637,10,13,5.9,0,2,30,7.37,0.77,20.1
+Zaniolo,ZANIOLO Nicolò,Udinese,C,SI,27,29,20,,,,2766,8,13,6.88,2,1,31,6.77,0.67,19.3
+Calo',CALO Giacomo,Frosinone,C,NO,29,28,20,,,,7472,13,13,7.92,5,2,,,0.84,36.4
+Yildiz,YILDIZ Kenan,Juventus,A,SI,21,28,15,,,,6434,1,13,5.5,0,0,35,7.3,0.3,9.4
+Bremer,BREMER Gleison,Juventus,D,NO,29,27,18,,,,2788,13,13,6.62,3,0,26,6.81,0.92,21.9
+Noslin,NOSLIN Tijjani,Lazio,A,NO,27,27,17,,,,6556,11,13,8.55,6,4,23,6.5,0.78,36.1
+Pinamonti,PINAMONTI Andrea,Lazio,A,NO,27,27,16,,,,2038,9,13,6.67,2,1,34,6.62,0.74,22.2
+Taylor,TAYLOR Kenneth,Lazio,C,NO,24,27,22,,,,7314,12,13,7.08,2,2,17,6.56,0.8,25.1
+Raimondo,RAIMONDO Antonio,Frosinone,A,NO,22,26,10,,,,5436,10,13,8.8,8,0,,,0.68,35.1
+Wesley F,WESLEY França Lima,Roma,D,NO,23,26,22,,,,7181,11,13,7.09,0,6,30,6.47,0.83,22.3
+Adams,ADAMS Che,Torino,A,NO,30,26,14,,,,6646,11,13,7.82,5,0,32,6.64,0.85,33.4
+Ramon J,RAMON Jacobo,Como,D,NO,21,25,18,,,,6869,13,13,7.08,3,0,32,6.14,0.96,25.2
+Politano,POLITANO Matteo,Napoli,C,SI,33,25,20,,,,536,12,12,6.79,2,3,33,6.36,0.97,26.4
+Manu Kone,KONE Manu,Roma,C,NO,25,25,18,,,,5589,9,13,7.17,2,1,29,6.53,0.71,22.0
+Esposito S,ESPOSITO S Sebastiano,Sassuolo,A,NO,24,25,11,,,,4463,9,13,7.06,2,2,36,6.88,0.76,25.5
+Vlasic,VLASIC Nikola,Torino,C,SI,29,25,16,,,,5687,13,13,5.96,1,0,37,6.66,0.99,19.6
+Zielinski,ZIELINSKI Piotr,Inter,C,NO,32,24,20,,,,152,11,12,7.14,2,2,30,6.8,0.88,28.5
+McKennie,MCKENNIE Weston,Juventus,C,NO,28,24,14,,,,4973,10,13,6.2,1,0,34,6.68,0.8,18.0
+Modric,MODRIC Luka,Milan,C,NO,41,24,17,,,,2606,12,13,6.46,0,2,33,6.67,0.91,22.7
+Schmid,SCHMID Romano,Frosinone,C,SI,26,23,15,,,,7551,13,13,7.08,2,4,,,0.84,27.1
+Bastoni,BASTONI Alessandro,Inter,D,NO,27,23,13,,,,2120,11,12,6.23,1,0,28,6.34,0.87,16.7
+Sucic,SUCIC Petar,Inter,C,NO,23,23,11,,,,7070,11,12,7.05,3,0,28,6.27,0.87,25.9
+Frattesi,FRATTESI Davide,Lazio,C,NO,27,23,17,,,,2848,13,13,7.35,5,0,14,5.89,0.84,28.4
+Ederson J,EDERSON -,Atalanta,C,NO,27,22,13,,,,5792,12,13,5.96,2,0,30,6.43,0.89,16.7
+Maldini D,MALDINI Daniel,Cagliari,C,SI,25,22,13,,,,4896,13,13,7.38,5,0,18,6.31,0.86,29.9
+Assane Diao,DIAO Assane,Como,C,SI,21,22,10,,,,6967,6,13,7.33,2,1,16,6.38,0.45,13.9
+Ghedjemis,GHEDJEMIS Fares,Frosinone,C,SI,24,22,16,,,,6530,11,13,7.18,1,4,,,0.74,24.3
+Osmajic,OSMAJIC Milutin,Genoa,A,NO,27,22,10,,,,7600,12,13,7.83,6,1,,,0.79,33.4
+Akanji,AKANJI Manuel,Inter,D,NO,31,22,16,,,,4159,12,12,6.08,0,2,32,6.41,0.96,17.3
+Alajbegovic,ALAJBEGOVIC Kerim-Sam,Juventus,C,SI,19,22,14,,,,7436,11,13,6.36,1,1,,,0.74,16.7
+Molina N,MOLINA Nahuel,Roma,D,NO,28,22,14,,,,4998,10,13,6.35,0,2,,,0.68,13.6
+Ekkelenkamp,EKKELENKAMP Jurgen,Udinese,C,NO,26,22,12,,,,6684,13,13,6.81,3,1,31,6.61,0.95,27.1
+Raspadori,RASPADORI Giacomo,Atalanta,A,SI,26,21,9,,,,4371,5,13,6.6,1,0,13,6.88,0.37,11.1
+Bernardeschi,BERNARDESCHI Federico,Bologna,C,SI,32,21,19,,,,184,12,13,6.92,3,0,24,6.56,0.85,25.0
+Dovbyk,DOVBYK Artem,Bologna,A,NO,29,21,9,,,,6675,4,13,6.38,1,0,13,6.77,0.32,8.9
+Kvernadze,KVERNADZE Giorgi,Frosinone,A,SI,23,21,13,,,,6204,13,13,7.5,3,4,,,0.84,32.8
+Conceicao,CONCEICAO Fernandes Francisco,Juventus,C,SI,24,21,14,,,,6884,8,13,6.5,1,1,30,6.7,0.66,16.7
+Gudmundsson,GUDMUNDSSON Albert,Lazio,A,SI,29,21,11,,,,5800,4,13,6.5,1,0,32,6.34,0.45,12.3
+Hermoso,HERMOSO Mario,Roma,D,NO,31,21,15,,,,4807,12,13,6.79,2,0,27,6.41,0.87,21.1
+Ndicka,NDICKA Evan,Roma,D,NO,27,21,14,,,,4317,11,13,6.36,1,0,31,6.32,0.84,17.0
+Elmas,ELMAS Eljif,Atalanta,C,NO,27,20,14,,,,4479,9,13,6.89,3,1,28,5.96,0.7,18.5
+Rowe,ROWE Jonathan,Atalanta,C,SI,23,20,14,,,,6844,11,13,5.77,0,1,28,6.59,0.82,14.3
+Zalewski,ZALEWSKI Nicola,Atalanta,D,NO,24,20,17,,,,5422,10,13,7.4,1,7,31,6.4,0.78,22.5
+Pedro Goncalves,GONCALVES Pedro António Pereira,Fiorentina,C,SI,28,20,10,,,,7625,6,13,6.33,0,2,,,0.47,10.4
+Pellegrino Ma,PELLEGRINO Mateo,Fiorentina,A,NO,25,20,19,,,,7023,13,13,6.58,4,0,37,6.65,0.99,29.1
+Gila,GILA Mario,Milan,D,NO,26,20,14,,,,5833,11,13,6.64,1,0,31,5.95,0.84,18.0
+Maignan,MAIGNAN Mike,Milan,P,NO,31,20,24,,,,4312,13,13,5.15,0,0,37,5.42,0.99,18.4
+Pavlovic S,PAVLOVIC Strahinja,Milan,D,NO,25,20,13,,,,5022,11,13,6.09,0,1,34,6.62,0.86,16.3
+Rrahmani,RRAHMANI Amir,Napoli,D,NO,32,20,13,,,,4409,12,12,6.12,0,1,21,6.45,0.88,16.1
+Mancini,MANCINI Gianluca,Roma,D,NO,30,20,15,,,,2296,9,13,6.22,0,1,36,6.51,0.76,15.0
+Svilar,SVILAR Mile,Roma,P,NO,27,20,20,,,,5841,7,13,5.86,0,0,38,5.45,0.66,15.7
+Samardzic,SAMARDZIC Lazar,Atalanta,C,NO,24,19,9,,,,5119,8,13,6.25,1,0,21,6.29,0.6,12.8
+Cambiaghi,CAMBIAGHI Nicolo,Bologna,A,SI,26,19,12,,,,4436,13,13,6.38,0,3,24,6.42,0.9,24.4
+Butez,BUTEZ Jean,Como,P,NO,31,19,18,,,,6966,10,13,5.4,0,0,38,5.37,0.83,17.0
+Beto,BETO -,Fiorentina,A,NO,28,19,12,,,,5694,7,13,5.71,0,0,,,0.53,11.1
+Baldanzi,BALDANZI Tommaso,Genoa,C,SI,23,19,11,,,,5823,8,13,6.69,1,2,17,6.38,0.57,14.8
+Bisseck,BISSECK Yann Aurel,Inter,D,NO,26,19,12,,,,6217,10,12,6.35,1,0,23,6.65,0.77,16.1
+Robinson J,ROBINSON Jay,Monza,C,SI,19,19,9,,,,7546,10,13,7.5,3,1,,,0.68,25.0
+Anguissa,ANGUISSA André Zambo,Napoli,C,NO,31,19,10,,,,4220,9,12,6.06,1,0,18,6.86,0.68,14.0
+Di Lorenzo,DI LORENZO Giovanni,Napoli,D,NO,33,19,15,,,,2816,10,12,6.15,0,2,26,6.33,0.79,14.6
+Cristante,CRISTANTE Bryan,Roma,C,NO,31,19,13,,,,779,11,13,6.68,1,1,37,6.22,0.88,22.3
+Pobega,POBEGA Tommaso,Bologna,C,NO,27,18,13,,,,5298,12,13,6.67,2,0,23,6.17,0.84,21.6
+Perrone,PERRONE Maximo,Como,C,NO,23,18,12,,,,6151,13,13,5.96,0,0,36,6.47,0.99,18.8
+Rodriguez J,RODRIGUEZ Jesús,Como,C,SI,21,18,9,,,,7129,4,13,5.88,0,0,28,6.66,0.42,8.8
+Atta,ATTA Arthur,Fiorentina,C,NO,23,18,10,,,,6908,5,13,5.4,0,0,32,6.88,0.5,9.4
+Jimenez A,JIMENEZ Alex,Fiorentina,D,NO,21,18,10,,,,6531,12,13,6.46,2,2,1,5,0.69,14.6
+Bonny,BONNY Ange-Yoan,Inter,A,NO,23,18,11,,,,6669,7,12,7.07,2,0,27,6.83,0.62,20.5
+Carlos Augusto,CARLOS AUGUSTO -,Inter,D,NO,27,18,16,,,,5877,11,12,6.95,2,2,28,6.16,0.87,21.7
+Kalulu,KALULU Pierre,Juventus,D,NO,26,18,10,,,,4976,12,13,5.88,0,0,37,6.35,0.94,15.4
+Vicario,VICARIO Guglielmo,Juventus,P,NO,30,18,21,,,,4964,13,13,4.96,0,0,,,0.84,12.8
+Mandas,MANDAS Christos,Lazio,P,NO,25,18,13,,,,6482,13,13,5.96,0,0,0,0,0.84,22.9
+Mandragora,MANDRAGORA Rolando,Torino,C,NO,29,18,15,,,,1933,10,13,6.45,1,1,34,6.62,0.8,19.8
+Carnesecchi,CARNESECCHI Marco,Atalanta,P,NO,26,17,22,,,,4431,11,13,4.95,0,1,37,5.58,0.88,15.2
+Kessie,KESSIE Franck,Atalanta,C,NO,30,17,13,,,,1850,5,13,6.4,2,0,,,0.42,9.5
+Ferguson,FERGUSON Lewis,Bologna,C,NO,27,17,13,,,,5858,13,13,6.12,0,0,23,5.78,0.9,16.8
+Miranda J,MIRANDA Juan,Bologna,D,NO,26,17,15,,,,4734,10,13,6.85,0,5,31,6.1,0.78,18.3
+Njie,NJIE Alieu,Fiorentina,C,SI,21,17,8,,,,6827,12,13,7,3,2,10,6.15,0.75,22.7
+Colombo,COLOMBO Lorenzo,Genoa,A,NO,24,17,9,,,,4923,7,13,5.71,0,2,37,6.41,0.65,14.8
+Zhegrova,ZHEGROVA Edon,Juventus,C,SI,27,17,11,,,,5761,9,13,7.22,2,3,12,5.96,0.59,18.5
+Nuno Tavares,NUNO TAVARES -,Lazio,D,NO,26,17,17,,,,5620,10,13,7.1,1,3,22,5.8,0.72,18.2
+Cisse A,CISSE Alphadjo,Milan,C,SI,20,17,12,,,,6618,8,13,8.69,6,0,0,0,0.58,28.5
+Hutchinson,HUTCHINSON Omari Giraud,Milan,C,SI,23,17,9,,,,7618,5,13,6.6,1,0,,,0.42,10.3
+Lobotka,LOBOTKA Stanislav,Napoli,C,NO,32,17,10,,,,4287,8,12,6.69,1,0,31,6.1,0.71,17.4
+Romero D,ROMERO José David,Parma,A,NO,23,17,6,,,,7554,9,13,6.78,2,0,,,0.63,19.5
+Pisilli,PISILLI Niccolo,Roma,C,NO,22,17,13,,,,6190,9,13,7.11,3,0,22,6.48,0.66,20.2
+Bowie,BOWIE Kieron,Sassuolo,A,NO,24,17,7,,,,7347,13,13,5.96,1,0,14,6.79,0.84,19.5
+Thorstvedt,THORSTVEDT Kristian,Sassuolo,C,NO,27,17,12,,,,5844,11,13,5.77,1,0,31,6.48,0.84,14.5
+Solet,SOLET Oumar,Udinese,D,NO,26,17,10,,,,6956,8,13,5.88,0,0,34,6.4,0.69,11.6
+Adams A,ADAMS Akor Jerome,Venezia,A,NO,26,17,6,,,,7484,13,13,6.15,2,0,,,0.84,20.6
+Mbangula,MBANGULA Samuel,Bologna,C,SI,22,16,11,,,,6833,4,13,8.88,3,0,,,0.37,16.1
+Piccoli,PICCOLI Roberto,Bologna,A,NO,25,16,9,,,,4359,9,13,6.17,1,0,27,6.24,0.7,17.3
+Skorupski,SKORUPSKI Lukasz,Bologna,P,NO,35,16,17,,,,133,11,13,5.27,0,0,18,5.28,0.75,14.2
+Adopo,ADOPO Ndary,Cagliari,C,NO,26,16,9,,,,4870,13,13,6.31,1,2,38,5.88,1.0,20.6
+Fagioli,FAGIOLI Nicolo,Fiorentina,C,NO,25,16,9,,,,4465,12,13,5.83,0,2,33,6.23,0.91,15.4
+Bobcek,BOBCEK Tomáš,Frosinone,A,NO,25,16,7,,,,7612,4,13,8.62,3,0,,,0.37,15.9
+Ellertsson,ELLERTSSON Mikael,Genoa,C,NO,24,16,6,,,,6020,13,13,6.35,2,0,35,5.91,0.98,20.8
+Ostigard,OSTIGARD Leo,Genoa,D,NO,27,16,11,,,,5750,12,13,5.83,0,0,30,6.52,0.89,14.4
+Vitinha,VITINHA -,Genoa,A,NO,26,16,8,,,,6164,11,13,5.73,0,0,31,6.39,0.84,18.0
+Jones,JONES Curtis,Inter,C,NO,25,16,10,,,,5172,6,12,5.92,0,0,,,0.5,8.9
+Spence,SPENCE Djed,Inter,D,NO,26,16,10,,,,5982,4,12,6.25,0,1,,,0.39,7.0
+Koopmeiners,KOOPMEINERS Teun,Juventus,C,NO,28,16,11,,,,5685,10,13,6.9,2,1,29,5.55,0.77,19.4
+Cancellieri,CANCELLIERI Matteo,Lazio,A,SI,24,16,10,,,,5500,7,13,6.64,1,1,28,6.29,0.59,16.8
+Coulibaly L,COULIBALY Lassana,Lecce,C,NO,30,16,10,,,,5504,10,13,6.9,2,1,33,6.29,0.79,22.0
+Pellegrini,PELLEGRINI Lorenzo,Roma,C,NO,30,16,9,,,,530,2,13,6,0,0,24,6.58,0.28,6.1
+Yeboah J,YEBOAH John,Venezia,A,SI,26,16,9,,,,6904,13,13,5.81,1,0,,,0.84,17.5
+Pasalic,PASALIC Mario,Atalanta,C,NO,31,15,10,,,,2077,10,13,5.65,0,0,31,6.27,0.78,12.2
+Scalvini,SCALVINI Giorgio,Atalanta,D,NO,23,15,9,,,,5526,11,13,5.64,0,0,24,6.44,0.79,11.2
+Odgaard,ODGAARD Jens,Bologna,C,SI,27,15,10,,,,2765,11,13,5.77,0,1,22,6.61,0.78,13.3
+Caqueret,CAQUERET Maxence,Como,C,NO,26,15,10,,,,5036,9,13,6.33,0,2,28,6.41,0.7,15.9
+Yan Couto,COUTO Yan Bueno,Como,D,NO,24,15,15,,,,6727,12,13,6.38,0,4,,,0.79,16.1
+Messias,MESSIAS Junior,Genoa,C,SI,35,15,12,,,,4970,13,13,6.81,2,2,19,6.68,0.87,25.0
+Diouf A,DIOUF Andy,Inter,C,NO,23,15,11,,,,6274,10,12,6.8,0,5,10,6.45,0.69,19.0
+Martinez J,MARTINEZ Josep,Inter,P,NO,28,15,18,,,,5116,10,12,4.5,0,0,5,5.2,0.65,6.8
+Stones,STONES John,Inter,D,NO,32,15,10,,,,2514,4,12,5.88,0,0,,,0.39,6.0
+Tiago Gabriel,TIAGO GABRIEL Coelho Oliveira,Lecce,D,NO,22,15,9,,,,6989,11,13,6.32,2,0,36,6.01,0.87,16.5
+Saelemaekers,SAELEMAEKERS Alexis,Milan,C,SI,27,15,10,,,,4892,4,13,6.5,0,1,35,6.41,0.47,11.0
+Balerdi,BALERDI Leonardo Julián Rossa,Roma,D,NO,27,15,12,,,,4705,9,13,7.11,2,0,,,0.63,17.2
+Matic,MATIC Nemanja,Sassuolo,C,NO,38,15,10,,,,2528,12,13,6.33,0,2,34,5.96,0.92,19.4
+Belghali,BELGHALI Rafik,Torino,D,NO,24,15,14,,,,7220,10,13,6.75,1,3,26,6.21,0.75,17.3
+Gaetano,GAETANO Gianluca,Atalanta,C,SI,26,14,11,,,,4364,7,13,6.36,1,1,32,6.31,0.62,13.8
+Theate,THEATE Arthur,Bologna,D,NO,26,14,10,,,,5675,10,13,6.25,1,0,,,0.68,12.9
+Kempf,KEMPF Marc,Como,D,NO,31,14,10,,,,6893,9,13,6.11,0,0,29,6.52,0.71,13.3
+Ndour,NDOUR Cher,Fiorentina,C,NO,22,14,11,,,,6294,13,13,5.65,0,2,30,6.07,0.95,13.5
+Frendrup,FRENDRUP Morten,Genoa,C,NO,25,14,9,,,,5791,12,13,5.92,0,0,36,5.97,0.93,15.8
+Vasquez,VASQUEZ Johan,Genoa,D,NO,28,14,10,,,,5514,12,13,5.62,1,0,36,6.14,0.93,12.6
+Boga,BOGA Jeremie,Juventus,A,SI,29,14,10,,,,2832,7,13,6.36,1,0,13,7.15,0.49,13.8
+Cambiaso,CAMBIASO Andrea,Juventus,D,NO,26,14,10,,,,5520,8,13,5.75,0,1,36,5.99,0.7,10.2
+Thuram K,THURAM Khéphren,Juventus,C,NO,25,14,9,,,,5562,0,13,0,0,0,34,6.4,0.23,5.2
+Provstgaard,PROVSTGAARD Oliver,Lazio,D,NO,23,14,11,,,,7012,11,13,6.59,2,0,23,5.85,0.78,16.6
+Colpani,COLPANI Andrea,Monza,C,SI,27,14,7,,,,5878,6,13,6.33,1,0,,,0.47,10.4
+Adzic,ADZIC Vasilije,Sassuolo,C,NO,20,14,8,,,,6677,9,13,7.22,3,1,4,6.88,0.54,17.7
+Casadei,CASADEI Cesare,Torino,C,NO,23,14,10,,,,5888,4,13,5.38,0,0,32,6.45,0.45,7.7
+Kamara,KAMARA Hassane,Udinese,D,NO,32,14,9,,,,5555,13,13,6.5,2,1,26,5.87,0.92,18.9
+Karlstrom,KARLSTROM Jesper,Udinese,C,NO,31,14,9,,,,6680,13,13,5.92,1,0,36,5.96,0.99,16.6
+Hainaut,HAINAUT Antoine,Venezia,D,NO,24,14,9,,,,6821,13,13,6.65,2,2,0,0,0.84,19.7
+Kike Perez,PEREZ Kike,Venezia,C,NO,29,14,11,,,,6994,13,13,6.08,1,0,,,0.84,16.1
+Zortea,ZORTEA Nadir,Bologna,D,NO,27,13,11,,,,4433,11,13,6.14,1,1,28,5.89,0.82,14.1
+Caprile,CAPRILE Elia,Cagliari,P,NO,25,13,15,,,,4360,13,13,4.96,0,0,38,4.87,1.0,14.9
+Chalobah,CHALOBAH Trevoh,Como,D,NO,27,13,10,,,,5641,6,13,6.17,0,0,,,0.47,8.4
+Kaiki,KAIKI Bruno Da Silva,Como,D,NO,23,13,12,,,,7414,10,13,6.65,1,1,,,0.68,15.7
+Masini,MASINI Patrizio,Frosinone,C,NO,25,13,9,,,,6917,11,13,6.68,1,2,21,5.9,0.77,19.3
+El Shaarawy,EL SHAARAWY Stephan,Genoa,A,SI,34,13,11,,,,795,7,13,6.5,0,2,18,6.33,0.52,14.5
+Mkhitaryan,MKHITARYAN Henrikh,Inter,C,NO,37,13,10,,,,2529,7,12,6.07,0,1,28,6.59,0.62,13.1
+Dele Bashiru,DELE-BASHIRU Fisayo,Lazio,C,NO,25,13,10,,,,6629,8,13,6.62,1,1,21,5.83,0.6,14.1
+Stulic,STULIC Nikola,Lecce,A,NO,25,13,2,,,,7252,9,13,5.44,0,0,30,6.12,0.72,13.6
+Chukwueze,CHUKWUEZE Samuel,Milan,C,SI,27,13,9,,,,4856,7,13,6.5,0,2,1,5.5,0.41,9.6
+Jashari,JASHARI Ardon,Milan,C,NO,24,13,11,,,,7203,8,13,6.44,1,0,12,5.79,0.54,12.0
+Mangas,MANGAS Ricardo Luís Chaby,Monza,D,NO,28,13,9,,,,7485,13,13,6.35,1,2,,,0.84,17.0
+Mota,DANY MOTA -,Monza,A,NO,28,13,7,,,,5882,9,13,6.44,0,2,,,0.63,17.4
+Alisson Santos,SANTOS Alisson,Napoli,C,SI,24,13,12,,,,7351,4,12,6.12,0,0,13,7.23,0.34,7.6
+Noa Lang,LANG Noa,Napoli,C,SI,27,13,12,,,,7120,11,12,6.59,1,2,14,6.32,0.77,19.6
+Spinazzola,SPINAZZOLA Leonardo,Napoli,D,NO,33,13,10,,,,1852,9,12,6,0,0,30,6.55,0.76,13.6
+Vergara,VERGARA Antonio,Napoli,C,SI,23,13,9,,,,7223,7,12,6.43,1,1,8,6.5,0.49,11.4
+Fabbian,FABBIAN Giovanni,Parma,C,NO,23,13,6,,,,6206,10,13,6.4,1,2,22,6.05,0.72,16.1
+Valeri,VALERI Emanuele,Parma,D,NO,28,13,7,,,,5862,12,13,5.79,0,0,34,6.09,0.92,13.6
+Volpato C,VOLPATO Cristian,Sassuolo,C,SI,23,13,9,,,,5735,4,13,7.12,1,0,21,6.52,0.37,10.4
+Braganca,BRAGANCA Daniel Santos,Torino,C,NO,27,13,11,,,,7624,10,13,6.1,1,0,,,0.68,13.3
+Coco S,COCO Saul,Torino,D,NO,27,13,9,,,,6642,13,13,5.92,0,0,35,5.91,0.98,15.1
+Zapata D,ZAPATA Duvan,Torino,A,NO,35,13,6,,,,608,4,13,5.62,0,0,23,6.13,0.38,8.6
+Basic,BASIC Toma,Venezia,C,NO,30,13,9,,,,5674,8,13,6.31,1,0,23,6.43,0.61,13.7
+Zappacosta,ZAPPACOSTA Davide,Atalanta,D,NO,34,12,9,,,,554,11,13,5.45,0,1,35,6.3,0.87,11.1
+Kevin Carlos,KEVIN CARLOS Omoruyi Benjamin,Cagliari,A,NO,25,12,7,,,,7547,5,13,5.4,0,0,,,0.42,8.2
+Mendy P,MENDY Paul,Cagliari,A,NO,19,12,5,,,,7374,13,13,6.5,1,2,8,6.62,0.8,22.5
+Nzola,NZOLA M'Bala,Cagliari,A,NO,30,12,6,,,,5336,6,13,7,2,0,27,6.26,0.53,16.1
+Romano,ROMANO Alessandro,Cagliari,C,NO,20,12,7,,,,7311,13,13,6.27,1,0,,,0.84,18.2
+Alex Valle,VALLE Álex,Como,D,NO,22,12,10,,,,6867,8,13,6,0,2,26,6.23,0.63,10.8
+Liberali,LIBERALI Mattia,Como,C,SI,19,12,10,,,,6678,6,13,6.67,1,0,0,0,0.47,12.1
+Valdepenas,VALDEPENAS Víctor Talavera,Fiorentina,D,NO,20,12,2,,,,7294,9,13,5.78,1,0,,,0.63,8.9
+Bracaglia,BRACAGLIA Gabriele,Frosinone,D,NO,23,12,6,,,,7469,11,13,6.27,1,1,,,0.74,14.1
+Sow,SOW Djibril,Genoa,C,NO,29,12,9,,,,5946,5,13,5.8,0,1,,,0.42,7.1
+Douglas Luiz,DOUGLAS LUIZ -,Juventus,C,NO,28,12,9,,,,4911,12,13,6.08,1,2,0,0,0.79,15.1
+Locatelli M,LOCATELLI Manuel,Juventus,C,NO,28,12,9,,,,827,3,13,6.33,0,1,36,6.19,0.42,8.8
+Lucumi,LUCUMI Jhon,Juventus,D,NO,28,12,8,,,,6042,11,13,5.68,0,0,28,5.89,0.82,10.9
+Doekhi,DOEKHI Danilho,Lazio,D,NO,28,12,11,,,,6320,6,13,6.42,0,1,,,0.47,9.4
+Meret,MERET Alex,Napoli,P,NO,29,12,16,,,,572,7,12,4.71,0,0,11,5.18,0.51,6.8
+Neres,NERES David Campos,Napoli,C,SI,29,12,10,,,,6831,4,12,5.75,0,0,16,6.84,0.36,6.9
+Lontani,LONTANI Simone,Parma,A,NO,18,12,6,,,,7561,12,13,6.79,3,0,,,0.79,24.7
+Mandela Keita,KEITA Mandela,Parma,C,NO,24,12,6,,,,6898,13,13,5.77,0,0,36,6.06,0.99,15.4
+Ghilardi,GHILARDI Daniele,Roma,D,NO,23,12,11,,,,6631,6,13,7.17,1,2,21,5.95,0.49,11.7
+Doig,DOIG Josh,Sassuolo,D,NO,24,12,2,,,,5851,12,13,6.12,1,0,27,5.76,0.87,14.6
+Comuzzo,COMUZZO Pietro,Torino,D,NO,21,12,6,,,,6495,12,13,6,1,0,24,5.75,0.85,13.4
+Gineitis,GINEITIS Gvidas,Torino,C,NO,22,12,7,,,,6170,11,13,5.95,0,3,27,5.81,0.81,13.7
+Alaba,ALABA David,Udinese,D,NO,34,12,7,,,,2404,2,13,5.75,0,0,,,0.26,4.0
+Unai Gomez,UNAI GOMEZ Etxebarria,Udinese,C,SI,23,12,3,,,,6783,8,13,5.69,0,1,,,0.58,8.6
+Busio,BUSIO Gianluca,Venezia,C,NO,24,12,9,,,,5507,8,13,6.12,0,2,,,0.58,11.4
+Fazzini,FAZZINI Jacopo,Cagliari,C,NO,23,11,5,,,,6010,8,13,5.81,0,1,12,5.83,0.54,8.6
+Winks,WINKS Harry,Cagliari,C,NO,30,11,10,,,,4260,9,13,5.94,0,0,,,0.63,11.1
+Milla,MILLA Luis Manzanares,Como,C,NO,32,11,10,,,,7412,10,13,6.05,0,0,,,0.68,12.9
+Birligea,BIRLIGEA Daniel,Frosinone,A,NO,26,11,6,,,,7610,4,13,7.75,2,0,,,0.37,13.6
+Bijlow,BIJLOW Justin,Genoa,P,NO,28,11,13,,,,7332,13,13,4.54,0,0,16,4.78,0.85,8.8
+Celik,CELIK Zeki,Juventus,D,NO,29,11,9,,,,4657,10,13,5.85,0,1,32,6.27,0.79,12.6
+Pedraza,PEDRAZA Alfonso Sag,Lazio,D,NO,30,11,10,,,,4817,9,13,5.94,0,2,,,0.63,9.9
+Gallo,GALLO Antonino,Lecce,D,NO,26,11,6,,,,4502,12,13,5.83,0,1,37,5.99,0.94,13.9
+Geubbels,GEUBBELS Willem,Lecce,A,NO,25,11,3,,,,5029,8,13,5.31,0,0,,,0.58,9.9
+N'Dri,N’DRI Konan,Lecce,A,SI,26,11,7,,,,7001,12,13,6.21,1,0,17,6.09,0.8,19.9
+Pierotti,PIEROTTI Santiago,Lecce,A,SI,25,11,6,,,,6549,7,13,5.71,0,0,37,5.85,0.65,13.4
+Cutrone,CUTRONE Patrick,Monza,A,NO,28,11,7,,,,2155,5,13,5,0,0,14,5.93,0.38,6.5
+Pessina,PESSINA Matteo,Monza,C,NO,29,11,9,,,,2741,2,13,6.75,0,1,,,0.26,6.3
+Gilmour,GILMOUR Billy,Napoli,C,NO,25,11,11,,,,5131,9,12,6.33,1,0,13,6.27,0.64,14.3
+Bernabe',BERNABE Adrian,Parma,C,NO,25,11,9,,,,6666,8,13,5.25,0,0,32,6.48,0.67,9.1
+Delprato,DEL PRATO Enrico,Parma,D,NO,27,11,6,,,,6664,13,13,5.62,0,0,35,6.01,0.98,12.8
+De Roon,DE ROON Marten,Roma,C,NO,35,11,9,,,,22,7,13,6.07,0,0,34,6,0.63,11.8
+Lulli,LULLI Emanuele,Roma,D,NO,19,11,11,,,,7599,8,13,7.56,2,2,,,0.58,18.0
+Bakola,BAKOLA Darryl,Sassuolo,C,SI,19,11,8,,,,7036,10,13,6.2,0,2,3,6.17,0.59,12.2
+Kone I,KONE Ismaël,Sassuolo,C,NO,24,11,5,,,,6717,0,13,0,0,0,35,6.63,0.24,5.8
+Fitz-Jim,FITZ-JIM Kian,Torino,C,NO,23,11,9,,,,7535,8,13,6.56,1,1,,,0.58,14.3
+Ismajli,ISMAJLI Ardian,Torino,D,NO,30,11,9,,,,5010,11,13,5.95,0,0,24,5.9,0.79,12.4
+Kulenovic,KULENOVIC Sandro,Torino,A,NO,27,11,7,,,,7349,7,13,6.79,2,0,7,5.79,0.45,13.4
+Oristanio,ORISTANIO Gaetano Pio,Torino,C,SI,24,11,8,,,,6218,4,13,5.75,0,0,18,5.92,0.35,5.8
+Piotrowski,PIOTROWSKI Jakub,Udinese,C,NO,29,11,7,,,,7198,8,13,6.12,1,0,30,5.95,0.66,12.5
+Bellanova,BELLANOVA Raoul,Atalanta,D,NO,26,10,10,,,,4887,8,13,5.94,0,1,22,5.82,0.61,9.3
+Hien,HIEN Isak,Atalanta,D,NO,27,10,8,,,,6046,0,13,0,0,0,28,5.86,0.19,2.9
+Casale,CASALE Nicolò,Bologna,D,NO,28,10,7,,,,5498,8,13,6.5,1,0,10,5.65,0.52,10.6
+Dodo D,DODO -,Fiorentina,D,NO,28,10,9,,,,5885,3,13,5.33,0,0,36,6.03,0.42,5.8
+Dragusin,DRAGUSIN Radu,Fiorentina,D,NO,24,10,6,,,,5365,13,13,5.23,0,1,,,0.84,6.7
+Oulai,OULAI Christ Ravynel Inao,Fiorentina,C,NO,20,10,5,,,,7464,8,13,5.56,0,0,,,0.58,7.7
+Cichella,CICHELLA Matteo,Frosinone,C,NO,21,10,7,,,,7473,6,13,6.58,1,0,,,0.47,11.6
+Traore,TRAORE Hamed Junior,Genoa,C,SI,26,10,9,,,,2857,6,13,5.92,0,1,,,0.47,8.4
+Gatti,GATTI Federico,Juventus,D,NO,28,10,8,,,,5831,5,13,7,1,1,16,6.22,0.39,9.2
+Gonzalez N,GONZALEZ Nicolas,Juventus,A,SI,28,10,6,,,,4179,6,13,6.67,1,0,0,0,0.47,14.0
+Sarr P,SARR Pape Matar,Juventus,C,NO,24,10,8,,,,5680,7,13,5.5,0,0,,,0.53,6.8
+Diogo Leite,MONTEIRO PINTO LEITE Diogo Filipe,Lazio,D,NO,27,10,5,,,,6319,6,13,5.92,0,0,,,0.47,7.4
+Floriani M,FLORIANI MUSSOLINI Romano,Lazio,D,NO,23,10,9,,,,7131,13,13,6.19,1,0,23,5.72,0.9,15.8
+Sutalo J,SUTALO Josip,Lazio,D,NO,26,10,9,,,,7580,8,13,5.75,0,0,,,0.58,8.1
+Maleh,MALEH Youssef,Lecce,C,NO,28,10,7,,,,5457,13,13,5.96,1,0,21,5.71,0.88,14.9
+Bartesaghi,BARTESAGHI Davide,Milan,D,NO,21,10,9,,,,6496,5,13,5.6,0,0,31,6.05,0.5,7.1
+De Winter,DE WINTER Koni,Milan,D,NO,24,10,10,,,,5739,13,13,5.92,0,0,24,5.9,0.9,13.9
+Gabbia,GABBIA Matteo,Milan,D,NO,27,10,8,,,,4401,2,13,5.75,0,0,29,5.84,0.31,4.6
+Musah,MUSAH Yunus,Milan,C,NO,24,10,10,,,,5295,12,13,6.08,0,0,16,6.09,0.79,15.1
+Tomori,TOMORI Fikayo,Milan,D,NO,29,10,9,,,,4751,3,13,6.67,0,1,32,5.88,0.39,7.1
+Akinsanmiro,AKINSANMIRO Ebenezer,Monza,C,NO,22,10,3,,,,6593,10,13,5.95,0,1,23,5.8,0.73,12.3
+Birindelli,BIRINDELLI Samuele,Monza,D,NO,27,10,9,,,,5838,12,13,5.96,0,2,,,0.79,12.6
+Zeballos,ZEBALLOS Exequiel,Monza,A,SI,24,10,5,,,,7620,6,13,6.33,1,0,,,0.47,12.7
+Giovane S,GIOVANE Santana do Nascimento,Napoli,A,NO,23,10,9,,,,7162,4,12,6.12,0,1,31,6.45,0.46,12.0
+Milinkovic-Savic V,MILINKOVIC Vanja,Napoli,P,NO,29,10,11,,,,2170,6,12,5.92,0,0,27,5.65,0.55,13.7
+Sierro,SIERRO Vincent,Parma,C,NO,31,10,3,,,,7628,8,13,6.25,1,1,,,0.58,12.3
+Koulierakis,KOULIERAKIS Konstantinos,Roma,D,NO,23,10,9,,,,7529,4,13,6,0,0,,,0.37,6.0
+Cacciamani,CACCIAMANI Alessio,Torino,C,SI,19,10,4,,,,7060,12,13,6,0,1,,,0.79,14.3
+Perri,PERRI Lucas Estella,Torino,P,NO,29,10,12,,,,6534,11,13,4.64,0,0,,,0.74,8.5
+Vojvoda,VOJVODA Mergim,Udinese,D,NO,31,10,4,,,,4994,12,13,5.58,0,0,27,6.24,0.87,11.4
+Sohm,SOHM Simon,Venezia,C,NO,25,10,5,,,,5319,12,13,5.67,0,1,24,5.62,0.85,11.3
+Stankovic F,STANKOVIC Filip,Venezia,P,NO,24,10,13,,,,6248,13,13,4.69,0,0,,,0.84,10.1
+Bernasconi,BERNASCONI Lorenzo,Atalanta,C,NO,23,9,5,,,,7219,9,13,5.5,0,0,22,6.16,0.66,9.0
+Sulemana K,SULEMANA Kamaldeen,Atalanta,C,SI,24,9,7,,,,5918,1,13,5.5,0,0,21,6.24,0.2,3.9
+Darmian,DARMIAN Matteo,Bologna,D,NO,37,9,5,,,,2525,8,13,5.94,0,0,5,6,0.49,7.7
+Holm,HOLM Emil,Bologna,D,NO,26,9,8,,,,5678,4,13,6,0,0,16,6.44,0.34,5.9
+Fadera,FADERA Alieu,Cagliari,C,SI,25,9,5,,,,6815,9,13,5.89,0,1,24,6.15,0.68,11.8
+Mina,MINA Yerry,Cagliari,D,NO,32,9,7,,,,4210,4,13,5.62,0,0,26,6.17,0.41,6.1
+Obert,OBERT Adam,Cagliari,D,NO,24,9,7,,,,5701,12,13,5.54,0,1,34,5.82,0.92,10.9
+Ze Pedro,ZE PEDRO da Silva Figueiredo Freitas,Cagliari,D,NO,29,9,3,,,,7274,13,13,5.73,0,0,22,5.68,0.89,11.7
+Addai,ADDAI Jayden,Como,C,NO,21,9,4,,,,7127,2,13,6.25,0,0,12,6.54,0.2,4.3
+Brescianini,BRESCIANINI Marco,Fiorentina,C,NO,26,9,8,,,,4947,9,13,5.89,0,1,18,6.31,0.64,11.3
+De Gea,DE GEA David,Fiorentina,P,NO,36,9,13,,,,2521,13,13,3.62,0,0,37,5,0.99,2.5
+Gnonto,GNONTO Degnand Wilfried,Fiorentina,A,SI,23,9,7,,,,7623,8,13,5.44,0,0,,,0.58,10.6
+Monterisi,MONTERISI Ilario,Frosinone,D,NO,25,9,8,,,,4952,11,13,5.77,0,0,,,0.74,10.3
+Oyono,OYONO Anthony,Frosinone,D,NO,25,9,8,,,,6238,12,13,6.25,0,1,,,0.79,15.0
+Zerbin,ZERBIN Alessio,Frosinone,C,SI,27,9,5,,,,5998,6,13,6.25,0,1,29,5.79,0.54,10.4
+Ehizibue,EHIZIBUE Kingsley,Genoa,D,NO,31,9,6,,,,6047,9,13,6,1,0,26,5.96,0.69,11.2
+Marcandalli,MARCANDALLI Alessandro,Genoa,D,NO,24,9,8,,,,6660,13,13,5.38,0,0,31,5.84,0.95,9.9
+Luis Henrique,LUIS HENRIQUE de Lima,Inter,C,NO,25,9,8,,,,5301,5,12,5.8,0,0,27,6.06,0.49,8.5
+Belahyane,BELAHYANE Reda,Lazio,C,NO,22,9,10,,,,6191,12,13,6.29,0,0,11,5.82,0.76,16.1
+Rovella,ROVELLA Nicolo,Lazio,C,NO,25,9,10,,,,4459,3,13,6.17,0,0,11,5.64,0.25,4.7
+Berisha M,BERISHA Medon,Lecce,C,NO,23,9,5,,,,6015,1,13,10,1,0,12,6.92,0.14,4.7
+Danilo Veiga,VEIGA Danilo de Melo,Lecce,D,NO,24,9,7,,,,6990,13,13,5.69,0,3,36,5.69,0.99,12.6
+Fatah,FATAH Amar Abdirahman,Lecce,A,SI,22,9,6,,,,7602,12,13,6,1,0,,,0.79,18.1
+Gandelman,GANDELMAN Omri,Lecce,C,SI,26,9,3,,,,7318,3,13,5.67,0,0,16,6.41,0.28,5.1
+Monteiro,MONTEIRO Joel Almada,Lecce,C,NO,27,9,7,,,,7619,8,13,5.88,1,0,,,0.58,9.8
+Loftus-Cheek,LOFTUS-CHEEK Ruben,Milan,C,NO,30,9,6,,,,4199,7,13,5.71,0,0,21,6.52,0.54,9.4
+Goglichidze,GOGLICHIDZE Saba,Monza,D,NO,22,9,3,,,,6537,8,13,6.31,1,0,6,5.58,0.5,9.3
+Badiashile,BADIASHILE Benoit Mukinayi,Napoli,D,NO,25,9,7,,,,4664,4,12,5.62,0,0,,,0.39,5.3
+Beukema,BEUKEMA Sam,Napoli,D,NO,28,9,6,,,,6202,5,12,5.9,0,0,22,6.16,0.46,7.4
+Buongiorno,BUONGIORNO Alessandro,Napoli,D,NO,27,9,9,,,,2724,0,12,0,0,0,32,5.88,0.22,3.4
+Favasuli,FAVASULI Costantino,Napoli,D,NO,22,9,6,,,,7563,3,12,6.83,0,1,,,0.33,7.1
+Lucca,LUCCA Lorenzo,Napoli,A,NO,26,9,7,,,,6215,8,12,5.69,0,0,9,6,0.56,11.5
+Mathias Olivera,OLIVERA Mathías,Napoli,D,NO,29,9,9,,,,5840,8,12,5.88,0,1,22,5.68,0.64,9.4
+Almqvist,ALMQVIST Pontus,Parma,C,SI,27,9,6,,,,6207,5,13,6.8,1,1,9,6.06,0.35,8.8
+Diego Carlos,DIEGO CARLOS Santos Silva,Parma,D,NO,33,9,5,,,,4137,6,13,5,0,0,25,6.1,0.51,5.2
+Elphege,ELPHEGE Nesta,Parma,A,NO,25,9,6,,,,7342,8,13,6.12,1,1,8,6.88,0.51,12.9
+Dominguez B,DOMINGUEZ Benjamín,Sassuolo,C,SI,23,9,6,,,,6895,7,13,5.93,0,0,12,6.04,0.48,8.5
+Idzes,IDZES Jay,Sassuolo,D,NO,26,9,8,,,,6672,7,13,5.71,0,0,35,5.9,0.64,9.0
+Leysen,LEYSEN Fedde,Sassuolo,D,NO,23,9,9,,,,7564,6,13,6.25,0,1,,,0.47,8.7
+Obrador,OBRADOR Rafa,Sassuolo,D,NO,22,9,7,,,,7329,6,13,5.83,0,0,16,6.41,0.45,7.2
+Okoye,OKOYE Maduka,Udinese,P,NO,27,9,15,,,,6462,13,13,4.23,0,0,30,5.08,0.95,7.8
+Rrahmani A,RRAHMANI Albion,Venezia,A,NO,26,9,9,,,,7449,4,13,5.5,0,0,,,0.37,7.8
+Kolasinac,KOLASINAC Sead,Atalanta,D,NO,33,8,7,,,,2640,9,13,5.78,0,0,17,5.94,0.63,9.0
+Kristensen T,KRISTENSEN Thomas,Atalanta,D,NO,24,8,7,,,,6485,5,13,5.3,0,0,28,6.23,0.48,6.3
+Heggem,HEGGEM Torbjørn,Bologna,D,NO,27,8,8,,,,7212,7,13,5.5,0,0,25,5.8,0.57,6.9
+Moro N,MORO Nikola,Bologna,C,NO,28,8,7,,,,6054,4,13,5.75,0,0,28,6.12,0.42,7.3
+Sugawara,SUGAWARA Yukinari,Cagliari,D,NO,26,8,6,,,,7621,6,13,5.58,0,0,,,0.47,6.0
+Ricci S,RICCI Samuele,Como,C,NO,25,8,10,,,,5453,6,13,5.75,0,0,28,6.18,0.53,9.1
+Joao Mario N,JOAO MARIO Neto Lopes,Fiorentina,D,NO,26,8,5,,,,7175,7,13,6,1,0,14,6,0.49,8.1
+Pongracic,PONGRACIC Marin,Fiorentina,D,NO,29,8,7,,,,5603,3,13,6.67,1,0,35,5.67,0.41,7.0
+Viery,VIERY Viery,Fiorentina,D,NO,21,8,2,,,,7410,11,13,5.41,0,0,,,0.74,7.5
+Calvani,CALVANI Gabriele,Frosinone,D,NO,22,8,5,,,,7467,12,13,5.75,0,0,,,0.79,10.8
+Palmisani,PALMISANI Lorenzo,Frosinone,P,NO,22,8,14,,,,6415,13,13,4.85,0,0,,,0.84,11.7
+Terzic,TERZIC Aleksa,Frosinone,D,NO,27,8,9,,,,4375,6,13,6.5,1,0,,,0.47,9.8
+Amorim,AMORIM Alex,Genoa,C,NO,21,8,5,,,,7341,4,13,6.12,0,0,9,5.67,0.29,5.5
+Meichtry,MEICHTRY Franz-Ethan,Genoa,C,NO,21,8,6,,,,7409,5,13,5.7,0,0,,,0.42,6.7
+Pavard,PAVARD Benjamin,Inter,D,NO,30,8,8,,,,4177,4,12,5.75,0,0,1,6.5,0.25,3.7
+Cabal,CABAL Juan,Juventus,D,NO,25,8,5,,,,6039,5,13,6.7,1,0,9,6.56,0.35,7.7
+Kelly,KELLY Lloyd,Juventus,D,NO,28,8,8,,,,6766,5,13,5.8,0,0,35,6.07,0.52,8.2
+Marusic,MARUSIC Adam,Lazio,D,NO,34,8,8,,,,2188,1,13,6,0,0,33,5.97,0.28,4.6
+Falcone,FALCONE Wladimiro,Lecce,P,NO,31,8,16,,,,2134,13,13,4.04,0,0,38,5.22,1.0,7.3
+Ngom,NGOM Oumar,Lecce,C,NO,22,8,1,,,,7322,13,13,5.42,0,0,13,5.65,0.83,8.7
+Siebert,SIEBERT Jamil,Lecce,D,NO,24,8,2,,,,7240,12,13,5.5,1,0,19,5.76,0.81,9.1
+Carboni A,CARBONI Andrea,Monza,D,NO,25,8,4,,,,4925,12,13,5.62,0,0,,,0.79,9.7
+Kouadio,KOUADIO Eddy,Monza,D,NO,20,8,3,,,,7238,12,13,6,1,0,1,6,0.69,11.3
+Rafa Marin,MARIN Rafa,Napoli,D,NO,24,8,8,,,,6638,11,12,5.91,1,0,,,0.78,12.0
+Caviglia,NICOLUSSI CAVIGLIA Hans,Parma,C,NO,26,8,6,,,,4349,1,13,5,0,0,23,6.02,0.21,3.6
+El Bilal Toure,TOURE El Bilal,Parma,A,NO,25,8,1,,,,6229,13,13,5.73,0,1,0,0,0.84,16.8
+Frigan,FRIGAN Matija,Parma,A,NO,23,8,1,,,,7213,7,13,5.71,0,0,0,0,0.53,11.1
+Rensch,RENSCH Devyne,Roma,D,NO,23,8,3,,,,6986,5,13,5.5,0,0,19,6.5,0.41,6.1
+Odenthal,ODENTHAL Cas,Sassuolo,D,NO,26,8,3,,,,7154,4,13,7.25,2,0,0,0,0.37,9.3
+Abankwah,ABANKWAH James,Udinese,D,NO,22,8,3,,,,6021,12,13,6.21,1,0,,,0.79,14.7
+Gueye,GUEYE Idrissa,Udinese,A,NO,20,8,4,,,,7272,4,13,6.75,1,0,13,5.92,0.32,9.0
+Kabasele,KABASELE Christian,Udinese,D,NO,35,8,6,,,,4263,9,13,5.5,0,0,28,6.18,0.7,9.1
+Lovric,LOVRIC Sandi,Udinese,C,NO,28,8,7,,,,5850,2,13,8.25,1,0,10,5.75,0.18,5.3
+Adorante,ADORANTE Andrea,Venezia,A,NO,26,8,8,,,,4387,0,13,0,0,0,,,0.16,4.5
+Haps,HAPS Ridgeciano,Venezia,D,NO,33,8,9,,,,5695,10,13,5.75,0,1,,,0.68,9.4
+Deiola,DEIOLA Alessandro,Cagliari,C,NO,31,7,5,,,,1871,12,13,5.67,0,0,20,5.95,0.82,11.6
+Felici,FELICI Mattia,Cagliari,C,SI,25,7,4,,,,6640,1,13,6,0,0,11,6.55,0.13,2.8
+Kofler,KOFLER Raphael,Cagliari,D,NO,21,7,4,,,,7532,6,13,5.75,0,0,,,0.47,6.7
+Rodriguez Ju,RODRIGUEZ Juan,Cagliari,D,NO,21,7,5,,,,7268,13,13,5.65,0,0,16,5.72,0.85,10.6
+Smolcic,SMOLCIC Ivan,Como,D,NO,26,7,8,,,,7014,5,13,5.9,0,0,25,5.84,0.46,6.9
+Fini,FINI Seydou,Frosinone,A,SI,20,7,4,,,,6506,6,13,6.08,0,0,1,5.5,0.35,8.6
+Havel,HAVEL Elias,Genoa,A,NO,23,7,3,,,,7453,0,13,0,0,0,,,0.16,4.5
+Gaspar K,GASPAR Kialonda,Lecce,D,NO,29,7,4,,,,6632,8,13,5.31,1,0,21,5.64,0.6,6.0
+Ngonge,NGONGE Cyril,Monza,A,SI,26,7,1,,,,6145,4,13,5.75,0,0,17,6,0.34,7.8
+Toure Id,TOURE Idrissa,Monza,C,NO,28,7,4,,,,7146,2,13,5.5,0,0,30,5.82,0.32,5.0
+Britschgi,BRITSCHGI Sascha,Parma,D,NO,20,7,1,,,,7255,9,13,5.56,0,0,28,5.7,0.7,8.5
+Troilo,TROILO Mariano,Parma,D,NO,23,7,2,,,,7235,13,13,5.5,0,0,21,5.71,0.88,9.8
+Sulemana,SULEMANA Ibrahim,Sassuolo,C,NO,23,7,2,,,,6024,6,13,5.5,0,0,18,5.78,0.46,6.2
+Comert,COMERT Eray Ervin,Torino,D,NO,28,7,6,,,,7526,5,13,6.1,0,1,,,0.42,7.2
+Ilkhan,ILKHAN Emirhan,Torino,C,NO,22,7,7,,,,6005,5,13,5.6,0,0,17,6,0.4,6.1
+Patterson,PATTERSON Nathan,Torino,D,NO,25,7,1,,,,5751,6,13,5.08,0,0,,,0.47,4.0
+Palma M,PALMA Matteo,Udinese,D,NO,18,7,2,,,,6925,7,13,6,1,0,4,5.5,0.43,6.8
+Correia T,CORREIA Thierry Rendall,Venezia,D,NO,27,7,4,,,,4845,4,13,6,0,0,,,0.37,6.0
+Juan Jesus,JESUS Juan,Venezia,D,NO,35,7,6,,,,256,10,13,5.5,0,0,21,5.62,0.71,8.0
+Sagrado,SAGRADO Richie,Venezia,D,NO,22,7,5,,,,6681,4,13,7,1,1,,,0.37,8.6
+Kossounou,KOSSOUNOU Odilon,Atalanta,D,NO,25,6,5,,,,5578,4,13,5.5,0,0,16,6.09,0.34,4.6
+Amondarain,AMONDARAIN Mikel Jesus,Bologna,C,NO,21,6,5,,,,7528,3,13,5.5,0,0,,,0.32,4.9
+Enem,ENEM Jay,Bologna,A,NO,23,6,4,,,,7627,2,13,7.75,1,0,,,0.26,9.0
+Vitik,VITIK Martin,Bologna,D,NO,23,6,4,,,,7068,4,13,5.38,0,0,18,5.86,0.35,4.4
+Sanchez R,SANCHEZ Robert Lync,Como,P,NO,29,6,9,,,,6344,3,13,5,0,0,,,0.32,5.0
+Ranieri,RANIERI Luca,Fiorentina,D,NO,27,6,4,,,,4378,6,13,5.08,0,0,31,5.79,0.55,5.4
+Cittadini,CITTADINI Giorgio,Frosinone,D,NO,24,6,4,,,,5757,10,13,5.6,0,0,,,0.68,8.4
+Grillitsch,GRILLITSCH Florian,Frosinone,C,NO,31,6,6,,,,7550,0,13,0,0,0,,,0.16,3.3
+Hasa,HASA Luis,Frosinone,C,SI,22,6,3,,,,6903,4,13,6.12,0,0,,,0.37,7.4
+Provedel,PROVEDEL Ivan,Inter,P,NO,32,6,9,,,,2814,3,12,6.17,0,0,27,5.35,0.37,8.4
+Ekhator,EKHATOR Jeff,Juventus,A,NO,20,6,6,,,,6822,1,13,6,0,0,25,6.28,0.23,6.0
+Cataldi,CATALDI Danilo,Lazio,C,NO,32,6,6,,,,333,0,13,0,0,0,27,6.41,0.18,4.1
+Camarda,CAMARDA Francesco,Milan,A,NO,18,6,4,,,,6519,1,13,5,0,0,18,5.64,0.18,3.9
+Estupinan,ESTUPINAN Pervis,Milan,D,NO,28,6,3,,,,5273,8,13,5.62,0,0,14,5.71,0.55,7.0
+Colombo L,COLOMBO Leonardo,Monza,C,NO,21,6,1,,,,7477,6,13,5.5,0,0,,,0.47,6.4
+Folorunsho,FOLORUNSHO Michael,Monza,C,NO,28,6,5,,,,6252,6,13,5.42,0,0,26,6.21,0.52,7.6
+Ordonez,ORDONEZ Christian,Parma,C,NO,22,6,1,,,,7138,6,13,5.75,0,0,21,5.81,0.49,7.6
+Valenti,VALENTI Lautaro,Parma,D,NO,27,6,5,,,,5307,1,13,6,0,0,27,5.83,0.24,3.7
+Fortini,FORTINI Niccolo,Torino,D,NO,20,6,3,,,,7069,6,13,6,0,0,12,5.96,0.42,6.9
+Rodriguez R,RODRIGUEZ Ricardo,Torino,D,NO,34,6,5,,,,2169,2,13,6,0,0,,,0.26,4.3
+Bertola,BERTOLA Nicolo,Udinese,D,NO,23,6,3,,,,5820,4,13,5.75,0,0,25,5.84,0.4,5.7
+Miller,MILLER Lennon,Udinese,C,NO,20,6,1,,,,7208,7,13,5.57,0,0,19,5.95,0.53,7.5
+Zanoli,ZANOLI Alessandro,Udinese,D,NO,26,6,5,,,,5527,4,13,6,0,0,19,6.29,0.36,6.2
+Bella-Kotchap,BELLA-KOTCHAP Armel,Venezia,D,NO,25,6,5,,,,7253,2,13,5,0,0,18,5.75,0.24,2.8
+Helgason,HELGASON Thorir,Venezia,C,NO,26,6,4,,,,5872,6,13,5.92,0,0,4,5.62,0.37,6.4
+Alhassane,ALHASSANE Abdel Rahim Bonkano,Bologna,D,NO,24,5,2,,,,7483,6,13,5.83,0,0,,,0.47,7.0
+Helland,HELLAND Eivind,Bologna,D,NO,21,5,6,,,,7326,6,13,5.92,0,0,6,5.33,0.38,5.8
+Gagliardini,GAGLIARDINI Roberto,Cagliari,C,NO,32,5,3,,,,801,2,13,5.25,0,0,29,5.84,0.31,4.7
+Parisi F,PARISI Fabiano,Fiorentina,D,NO,26,5,2,,,,5449,0,13,0,0,0,23,5.98,0.16,2.5
+Sottil,SOTTIL Riccardo,Fiorentina,C,SI,27,5,4,,,,,0,13,,,,,,0.16,3.3
+Gelli,GELLI Francesco,Frosinone,C,SI,30,5,2,,,,7468,0,13,0,0,0,,,0.16,3.3
+Tchato,TCHATO Enzo Mbiayi,Frosinone,D,NO,24,5,1,,,,7605,3,13,5.33,0,0,,,0.32,3.9
+Mitaj,MITAJ Mario,Genoa,D,NO,23,5,4,,,,7537,3,13,5.67,0,0,,,0.32,4.5
+Venturino,VENTURINO Lorenzo,Genoa,C,SI,20,5,3,,,,6980,1,13,6,0,0,7,5.86,0.1,2.0
+Stankovic A,STANKOVIC Aleksandar,Inter,C,NO,21,5,5,,,,6503,2,12,5.75,0,0,,,0.28,5.0
+Lazzari M,LAZZARI Manuel,Lazio,D,NO,33,5,6,,,,2263,3,13,6,0,0,17,5.74,0.29,4.4
+Esteban,ESTEBAN SáNCHEZ Francisco,Lecce,A,NO,20,5,1,,,,7647,8,13,5.56,0,0,,,0.58,11.2
+Gorter,GORTER Olaf,Lecce,C,NO,21,5,4,,,,7248,4,13,6.88,1,1,1,5.5,0.23,6.2
+Ilic,ILIC Ivan,Lecce,C,NO,25,5,4,,,,5007,5,13,6,0,2,8,5.88,0.34,6.2
+Bondo,BONDO Warren,Milan,C,NO,23,5,3,,,,,0,13,,,,,,0.16,3.3
+Diawara S,DIAWARA Sankhoun,Milan,D,NO,20,5,3,,,,7525,6,13,5.83,0,0,,,0.47,7.0
+Terracciano F,TERRACCIANO Filippo,Milan,D,NO,23,5,3,,,,5812,1,13,6,0,0,35,5.83,0.3,4.5
+Ciurria,CIURRIA Patrick,Monza,C,SI,31,5,4,,,,5880,0,13,0,0,0,,,0.16,3.3
+Foe Ondoa,FOE ONDOA Manga,Monza,C,SI,21,5,5,,,,7574,8,13,5.81,0,1,,,0.58,9.4
+Keita B,BALDE Keita,Monza,A,SI,31,5,7,,,,,0,13,,,,,,0.16,4.5
+Lucchesi,LUCCHESI Lorenzo,Monza,D,NO,23,5,1,,,,6659,11,13,5.32,0,0,,,0.74,6.8
+Daffara,DAFFARA Giovanni,Parma,P,NO,22,5,6,,,,7411,5,13,4.6,0,0,,,0.42,5.1
+Caleta-Car,CALETA-CAR Duje,Sassuolo,D,NO,30,5,5,,,,4147,7,13,5.21,0,0,,,0.53,4.8
+Cinquegrano,CINQUEGRANO Simone,Sassuolo,D,NO,22,5,4,,,,7573,8,13,5.94,0,2,,,0.58,9.1
+Lipani,LIPANI Luca,Sassuolo,C,NO,21,5,1,,,,6246,7,13,5.5,0,0,21,5.9,0.54,7.3
+Muric A,MURIC Arijanet,Sassuolo,P,NO,28,5,11,,,,4236,10,13,3.8,0,0,32,4.77,0.79,3.4
+Walukiewicz,WALUKIEWICZ Sebastian,Sassuolo,D,NO,26,5,3,,,,4374,4,13,4.62,0,0,34,5.74,0.46,4.0
+Aboukhlal,ABOUKHLAL Zakaria,Torino,A,SI,26,5,2,,,,7183,6,13,5.5,0,0,11,5.64,0.42,8.1
+Arizala,ARIZALA Juan,Udinese,D,NO,21,5,1,,,,7312,2,13,5.5,0,0,5,5.8,0.15,2.1
+Chakvetadze,CHAKVETADZE Giorgi,Udinese,C,SI,27,5,8,,,,7418,8,13,5.5,0,0,,,0.58,7.3
+Ebosse,EBOSSE Enzo,Udinese,D,NO,27,5,2,,,,5994,8,13,5.62,0,0,16,5.72,0.57,7.2
+Jovanovic,JOVANOVIC Lazar,Udinese,C,SI,20,5,1,,,,7092,1,13,5.5,0,0,,,0.21,3.8
+Halhal,HALHAL Redouane,Venezia,D,NO,23,5,2,,,,7538,10,13,5.1,0,0,,,0.68,4.9
+Mazzocchi,MAZZOCCHI Pasquale,Venezia,D,NO,31,5,4,,,,5481,5,13,6.2,0,1,9,5.94,0.35,6.1
+Moreno M,MORENO Matías,Venezia,D,NO,23,5,2,,,,6890,11,13,5,0,0,,,0.74,4.4
+Toni Fernandez,FERNANDEZ Antonio Casino,Venezia,C,SI,18,5,3,,,,7232,1,13,6,0,0,,,0.21,4.2
+El Azzouzi,EL AZZOUZI Oussama,Bologna,C,NO,25,4,2,,,,6225,3,13,5.33,0,0,0,0,0.32,4.5
+Aurelio,AURELIO Giuseppe,Cagliari,D,NO,26,4,3,,,,7548,0,13,0,0,0,,,0.16,2.6
+Idrissi,IDRISSI Riyad,Cagliari,D,NO,21,4,2,,,,7125,0,13,0,0,0,17,6.09,0.12,1.9
+Massolin,MASSOLIN Yanis,Cagliari,C,NO,24,4,3,,,,7579,2,13,5.75,0,0,,,0.26,4.8
+Dossena A,DOSSENA Alberto,Como,D,NO,28,4,3,,,,,0,13,,,,,,0.16,2.6
+Kambwala,KAMBWALA Willy,Como,D,NO,22,4,2,,,,6601,1,13,6,0,0,,,0.21,3.4
+Drameh,DRAMEH Cody,Genoa,D,NO,25,4,5,,,,5742,0,13,0,0,0,,,0.16,2.6
+Puczka,PUCZKA David,Genoa,D,NO,21,4,2,,,,7413,2,13,5.5,0,0,,,0.26,3.7
+Robinho J,DE SOUZA JÚNIOR Robson,Genoa,C,SI,19,4,2,,,,7622,0,13,0,0,0,,,0.16,3.3
+Sabelli,SABELLI Stefano,Genoa,D,NO,33,4,3,,,,791,1,13,5,0,0,13,5.65,0.15,1.9
+,MILIK Arek,Juventus,A,,32,4,,,,non presente in Fantamaster: ruolo dal primo file,2012,0,13,0,0,0,2,6,0.01,0.4
+Motta E,MOTTA Edoardo,Lazio,P,NO,21,4,9,,,,7337,0,13,0,0,0,9,5.17,0.06,1.0
+Pellegrini Lu,PELLEGRINI Luca,Lazio,D,NO,27,4,4,,,,2728,0,13,0,0,0,24,5.81,0.16,2.5
+Dembele A,DEMBELE Ali,Lecce,D,NO,22,4,2,,,,6826,2,13,6.25,0,0,1,5,0.12,2.1
+Kaba,KABA Mohamed,Lecce,C,NO,25,4,1,,,,6410,6,13,5.67,0,0,11,5.73,0.42,6.2
+Comotto C,COMOTTO Christian,Milan,C,NO,18,4,1,,,,7572,0,13,0,0,0,,,0.16,3.3
+Bakoune,BAKOUNE Adam,Monza,D,NO,20,4,2,,,,7476,6,13,5.83,0,0,,,0.47,7.0
+Forson,FORSON Omari,Monza,C,NO,22,4,1,,,,6592,3,13,5.83,0,0,,,0.32,5.7
+Thiam D,THIAM Demba,Monza,P,NO,28,4,10,,,,4485,5,13,3.4,0,0,,,0.42,0.7
+Marianucci,MARIANUCCI Luca,Napoli,D,NO,22,4,3,,,,6809,2,12,5,0,0,11,5.73,0.2,2.3
+Cremaschi,CREMASCHI Benjamín,Parma,C,NO,21,4,1,,,,7276,3,13,5.83,0,0,1,6,0.18,3.2
+Diallo O,DIALLO THIAO Ousmane,Parma,C,SI,19,4,1,,,,7536,2,13,6,0,0,,,0.26,5.1
+Drobnic,DROBNIC Dominik,Parma,D,NO,19,4,2,,,,7615,6,13,5.67,0,0,,,0.47,6.4
+Ndiaye A,NDIAYE Abdoulaye,Parma,D,NO,24,4,1,,,,7202,4,13,5.38,0,0,11,5.36,0.3,3.4
+Gollini,GOLLINI Pierluigi,Roma,P,NO,31,4,6,,,,610,5,13,5,0,0,0,0,0.42,6.6
+Boloca,BOLOCA Daniel,Sassuolo,C,NO,28,4,1,,,,6219,0,13,0,0,0,2,5.75,0.01,0.3
+Cande,CANDE Fali,Sassuolo,D,NO,28,4,1,,,,6985,4,13,5.12,0,0,8,5.56,0.28,2.8
+Ghion,GHION Andrea,Sassuolo,C,NO,26,4,1,,,,,0,13,,,,,,0.16,3.3
+Van der Brempt,VAN DER BREMPT Ignace,Sassuolo,D,NO,24,4,2,,,,6896,5,13,5.3,0,0,14,5.96,0.38,4.4
+Biraghi,BIRAGHI Cristiano,Torino,D,NO,34,4,4,,,,252,0,13,0,0,0,11,5.59,0.08,1.1
+Bayo,BAYO Vakoun,Udinese,A,NO,29,4,2,,,,7161,5,13,5.6,0,0,12,5.83,0.37,7.6
+Zarraga,ZARRAGA Oier,Udinese,C,NO,27,4,2,,,,6212,5,13,5.8,0,0,10,5.7,0.35,5.7
+Duncan,DUNCAN Alfred,Venezia,C,NO,33,4,4,,,,526,0,13,0,0,0,,,0.16,3.3
+Franjic,FRANJIć Bartol,Venezia,D,NO,26,4,3,,,,7478,2,13,5.75,0,0,,,0.26,4.0
+Schingtienne,SCHINGTIENNE Joël,Venezia,D,NO,24,4,4,,,,6892,6,13,5.25,0,0,,,0.47,4.7
+Sverko,SVERKO Marin,Venezia,D,NO,28,4,2,,,,6673,0,13,0,0,0,,,0.16,2.6
+Libra,LIBRA ALVARADO Marco,Bologna,C,SI,18,3,1,,,,7629,2,13,5.5,0,0,,,0.26,4.4
+Ciervo,CIERVO Riccardo,Cagliari,C,SI,24,3,1,,,,5462,0,13,0,0,0,,,0.16,3.3
+Trepy,TREPY Yael,Cagliari,A,NO,20,3,1,,,,7317,4,13,5.75,0,0,3,5.67,0.25,5.6
+Goldaniga,GOLDANIGA Edoardo,Como,D,NO,33,3,2,,,,418,0,13,0,0,0,0,0,0.16,2.6
+Akpoguma,AKPOGUMA Kevin,Frosinone,D,NO,31,3,4,,,,7540,0,13,0,0,0,,,0.16,2.6
+Desplanches,DESPLANCHES Sebastiano,Frosinone,P,NO,23,3,2,,,,7463,0,13,0,0,0,,,0.16,2.5
+Kone B,KONE Ben Lhassine,Frosinone,C,NO,26,3,2,,,,5725,0,13,0,0,0,,,0.16,3.3
+Otoa,OTOA Sebastian,Genoa,D,NO,22,3,2,,,,6977,5,13,5.1,0,0,10,5.35,0.35,3.2
+Wiafe,WIAFE Samuel,Genoa,C,NO,18,3,2,,,,7608,6,13,5.67,0,0,,,0.47,7.2
+Jean,JEAN Gaby,Lecce,D,NO,26,3,2,,,,6883,0,13,0,0,0,5,5.7,0.03,0.5
+Ndaba,NDABA Corrie,Lecce,D,NO,27,3,1,,,,7182,4,13,5.62,0,0,9,5.5,0.29,3.8
+Antov,ANTOV Valentin,Monza,D,NO,26,3,1,,,,5399,1,13,6,0,0,,,0.21,3.4
+Maye,MAYE Yvan,Monza,D,NO,20,3,1,,,,7604,1,13,6,0,0,,,0.21,3.4
+Mout,MOUT Mathis,Monza,C,NO,19,3,1,,,,7575,3,13,5.67,0,0,,,0.32,5.3
+Carboni F,CARBONI Franco Ezequiel,Parma,D,NO,23,3,1,,,,6149,4,13,5.38,0,0,2,6,0.24,2.9
+Lauberbach,LAUBERBACH Lion,Venezia,A,NO,28,3,2,,,,7482,5,13,5.8,0,0,,,0.42,9.6
+Sportiello,SPORTIELLO Marco,Atalanta,P,NO,34,2,2,,,,4,2,13,3.5,0,0,1,4.5,0.12,0.9
+De Silvestri,DE SILVESTRI Lorenzo,Bologna,D,NO,38,2,1,,,,487,1,13,5.5,0,0,10,5.95,0.13,1.9
+Pessina M,PESSINA Massimo,Bologna,P,NO,19,2,1,,,,7172,2,13,4.5,0,0,4,5.62,0.14,2.0
+Liteta,LITETA Joseph,Cagliari,C,NO,20,2,1,,,,7165,1,13,6,0,0,4,5.75,0.08,1.6
+Sugamele,SUGAMELE Alessandro,Cagliari,A,NO,19,2,2,,,,,0,13,,,,,,0.16,4.5
+Lahdo,LAHDO Adrian,Como,C,NO,19,2,1,,,,7357,1,13,6.5,0,0,0,0,0.21,4.6
+Christensen,CHRISTENSEN Oliver,Fiorentina,P,NO,27,2,1,,,,6403,1,13,5.5,0,0,1,6.5,0.06,1.1
+Amey,AMEY Wisdom,Frosinone,D,NO,21,2,4,,,,5424,2,13,6,0,1,,,0.26,4.3
+Fayed,FAYED Omar,Frosinone,D,NO,23,2,1,,,,7553,2,13,5.75,0,0,,,0.26,4.0
+Rugani,RUGANI Daniele,Juventus,D,NO,32,2,2,,,,294,0,13,0,0,0,8,5.56,0.05,0.8
+Fofana S,FOFANA Sadik,Lecce,C,NO,23,2,2,,,,7319,0,13,0,0,0,2,5.5,0.01,0.3
+Terracciano,TERRACCIANO Pietro,Milan,P,NO,36,2,1,,,,2815,0,13,0,0,0,2,6,0.01,0.2
+Tornqvist,TORNQVIST Noel,Monza,P,NO,24,2,4,,,,7301,7,13,4.21,0,0,0,0,0.53,4.1
+Ziolkowski,ZIOLKOWSKI Jan,Monza,D,NO,21,2,2,,,,7260,2,13,5.75,0,0,9,5.78,0.18,2.6
+Corvi,CORVI Edoardo,Parma,P,NO,25,2,4,,,,6662,8,13,4.06,0,0,17,5.09,0.57,4.3
+Vasquez D,VASQUEZ Devis,Roma,P,NO,28,2,2,,,,6125,1,13,6,0,0,0,0,0.21,4.0
+Pieragnolo,PIERAGNOLO Edoardo,Sassuolo,D,NO,23,2,1,,,,7156,0,13,0,0,0,0,0,0.16,2.6
+Pierini,PIERINI Nicholas,Sassuolo,A,SI,28,2,2,,,,,0,13,,,,,,0.16,4.5
+Skjellerup,SKJELLERUP Laurs,Sassuolo,A,NO,24,2,1,,,,,0,13,,,,,,0.16,4.5
+Turati,TURATI Stefano,Sassuolo,P,NO,25,2,4,,,,4867,3,13,4.33,0,0,6,5,0.21,2.5
+Luongo,LUONGO Andrea,Torino,C,NO,18,2,1,,,,,0,13,,,,,,0.16,3.3
+Mrozek,MROZEK Bartosz,Udinese,P,NO,26,2,1,,,,7611,0,13,0,0,0,,,0.16,2.5
+Dagasso,DAGASSO Matteo,Venezia,C,NO,22,2,3,,,,7481,3,13,5.33,0,0,,,0.32,4.5
+Lisman,LISMAN Kornel,Venezia,C,SI,20,2,2,,,,7408,0,13,0,0,0,,,0.16,3.3
+Mohammed,,Venezia,D,NO,,2,2,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Montipo',MONTIPO' Lorenzo,Venezia,P,NO,30,2,1,,,,4957,0,13,0,0,0,35,4.94,0.24,3.6
+Panada,PANADA Simone,Venezia,C,NO,24,2,1,,,,,0,13,,,,,,0.16,3.3
+Idele,,Atalanta,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Manzoni A,,Atalanta,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+Obric,OBRIC Relja,Atalanta,D,NO,20,1,1,,,,7633,4,13,4.75,0,0,,,0.37,2.7
+Pardel,,Atalanta,P,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.5
+Pompei,POMPEI Thomas,Atalanta,P,NO,20,1,1,,,,7626,0,13,0,0,0,,,0.16,2.5
+Rossi F,,Atalanta,P,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",2297,0,13,0,0,0,0,0,0.16,2.5
+Sonzogni,,Atalanta,P,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",7653,0,13,0,0,0,,,0.16,2.5
+Happonen,HAPPONEN Ukko,Bologna,P,NO,19,1,1,,,,7533,0,13,0,0,0,,,0.16,2.5
+Akarakiri,AKARAKIRI Demi,Cagliari,C,NO,18,1,1,,,,,0,13,,,,,,0.16,3.3
+Grandu,,Cagliari,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",7662,1,13,5,0,0,,,0.21,2.8
+Radunovic,RADUNOVIC Boris,Cagliari,P,NO,30,1,1,,,,3,0,13,0,0,0,0,0,0.16,2.5
+,SULEV Ivan,Cagliari,C,,20,1,,,,non presente in Fantamaster: ruolo dal primo file,,0,13,,,,,,0.16,3.3
+Sherri,SHERRI Alen,Cagliari,P,NO,29,1,1,,,,6650,0,13,0,0,0,0,0,0.16,2.5
+Cassano R,,Como,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+De Paoli,,Como,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Papaccioli,,Como,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+Vigorito,VIGORITO Mauro,Como,P,NO,36,1,1,,,,2809,0,13,0,0,0,0,0,0.16,2.5
+Croci,,Fiorentina,A,SI,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,4.5
+Lezzerini,LEZZERINI Luca,Fiorentina,P,NO,31,1,1,,,,158,0,13,0,0,0,0,0,0.16,2.5
+El Azzouzi A,EL AZZOUZI Anouar,Frosinone,C,NO,25,1,1,,,,7456,0,13,0,0,0,,,0.16,3.3
+Lolic,LOLIC Eldin,Frosinone,P,NO,22,1,1,,,,7466,0,13,0,0,0,,,0.16,2.5
+,PISSERI Matteo,Frosinone,P,,35,1,,,,non presente in Fantamaster: ruolo dal primo file,7560,0,13,0,0,0,,,0.16,2.5
+,DOUCOURé Mamedi,Genoa,D,,19,1,,,,non presente in Fantamaster: ruolo dal primo file,,0,13,,,,,,0.16,2.6
+Lafont G,,Genoa,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+Nuredini,,Genoa,A,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,4.5
+Sommariva,SOMMARIVA Daniele,Genoa,P,NO,29,1,1,,,,219,0,13,0,0,0,2,3.75,0.01,0.2
+Stolz,STOLZ Franz,Genoa,P,NO,25,1,1,,,,6569,0,13,0,0,0,,,0.16,2.5
+Vaz M,,Genoa,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Bovio,,Inter,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,12,,,,,,0.17,2.7
+Di Gennaro R,DI GENNARO Raffaele,Inter,P,NO,33,1,1,,,,1926,0,12,0,0,0,1,5,0.01,0.1
+Lavelli,,Inter,A,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,12,,,,,,0.17,4.7
+Mancuso M,,Inter,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,12,,,,,,0.17,3.4
+Marello,,Inter,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,12,,,,,,0.17,2.7
+Mosconi,,Inter,A,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,12,,,,,,0.17,4.7
+Grabara,GRABARA Kamil,Juventus,P,NO,27,1,3,,,,7603,0,13,0,0,0,,,0.16,2.5
+Neto,NETO Norberto Murara,Juventus,P,NO,37,1,2,,,,283,0,13,0,0,0,,,0.16,2.5
+Oboavwoduo,,Juventus,A,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,4.5
+Owusu,,Juventus,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+Pinsoglio,PINSOGLIO Carlo,Juventus,P,NO,36,1,1,,,,1930,0,13,0,0,0,0,0,0.16,2.5
+Bordon,,Lazio,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Farcomeni,FARCOMENI Valerio,Lazio,C,NO,20,1,1,,,,,0,13,,,,,,0.16,3.3
+Fares,,Lazio,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Furlanetto,FURLANETTO Alessio,Lazio,P,NO,24,1,1,,,,,0,13,,,,,,0.16,2.5
+Galassi,GALASSI Bruno,Lazio,C,NO,19,1,1,,,,,0,13,,,,,,0.16,3.3
+Przyborek,PRZYBOREK Adrian,Lazio,C,SI,19,1,1,,,,7345,0,13,0,0,0,0,0,0.16,3.3
+Renzetti D,RENZETTI Davide,Lazio,P,NO,20,1,1,,,,7534,0,13,0,0,0,,,0.16,2.5
+Serra F,,Lazio,A,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,4.5
+Addo,ADDO Vernon,Lecce,D,NO,21,1,1,,,,,0,13,,,,,,0.16,2.6
+,BORBEI Alexandru,Lecce,P,,23,1,,,,non presente in Fantamaster: ruolo dal primo file,,0,13,,,,,,0.16,2.5
+Bleve,BLEVE Marco,Lecce,P,NO,31,1,1,,,,4468,0,13,0,0,0,,,0.16,2.5
+Kovac N,KOVAC Niko,Lecce,C,NO,21,1,1,,,,,0,13,,,,,,0.16,3.3
+Laerke,LAERKE Hjalte,Lecce,A,SI,19,1,1,,,,7571,0,13,0,0,0,,,0.16,4.5
+Palamarchuk,,Lecce,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Penev,PENEV Plamen,Lecce,P,NO,18,1,1,,,,7557,0,13,0,0,0,,,0.16,2.5
+Ubani,,Lecce,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Balentien,,Milan,A,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,4.5
+Pittarella,,Milan,P,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.5
+Torriani,TORRIANI Lorenzo,Milan,P,NO,21,1,1,,,,6813,0,13,0,0,0,0,0,0.16,2.5
+Vladimirov,,Milan,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Ballabio,,Monza,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+Martins K,,Monza,A,SI,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,4.5
+Strajnar,STRAJNAR Aljaž,Monza,P,NO,19,1,1,,,,7475,0,13,0,0,0,,,0.16,2.5
+Contini,CONTINI Nikita,Napoli,P,NO,30,1,1,,,,2845,0,12,0,0,0,0,0,0.17,2.6
+De Martis,DE MARTIS DE LA ROSA Thomás,Parma,A,NO,18,1,1,,,,7568,0,13,0,0,0,,,0.16,4.5
+Ghidotti,GHIDOTTI Simone,Parma,P,NO,26,1,1,,,,2874,0,13,0,0,0,,,0.16,2.5
+Konate A,KONATE Abdou-Salam,Parma,C,NO,20,1,1,,,,,0,13,,,,,,0.16,3.3
+Arena A,ARENA Antonio,Roma,A,NO,17,1,1,,,,,0,13,,,,,,0.16,4.5
+De Marzi,DE MARZI GIORGIO Giorgio,Roma,P,NO,19,1,1,,,,7048,0,13,0,0,0,,,0.16,2.5
+Di Nunzio,,Roma,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+Kulla,,Sassuolo,A,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,4.5
+Paz Y,PAZ Yeferson,Sassuolo,D,NO,24,1,1,,,,,0,13,,,,,,0.16,2.6
+,RUSSO Alessandro,Sassuolo,P,,25,1,,,,non presente in Fantamaster: ruolo dal primo file,4518,0,13,0,0,0,0,0,0.16,2.5
+Satalino,SATALINO Giacomo,Sassuolo,P,NO,27,1,1,,,,2127,0,13,0,0,0,0,0,0.16,2.5
+Carrascosa,,Torino,D,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,2.6
+Israel,ISRAEL Franco,Torino,P,NO,26,1,1,,,,,0,13,,,,,,0.16,2.5
+Mascardi,MASCARDI Diego,Torino,P,NO,20,1,1,,,,7457,2,13,3.75,0,0,,,0.26,2.4
+Pellegri,,Torino,A,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",2103,0,13,0,0,0,,,0.16,4.5
+Siviero,SIVIERO Lapo,Torino,P,NO,20,1,1,,,,7363,0,13,0,0,0,0,0,0.16,2.5
+,PEJICIC David,Udinese,A,,19,1,,,,non presente in Fantamaster: ruolo dal primo file,,0,13,,,,,,0.16,4.5
+Padelli,PADELLI Daniele,Udinese,P,NO,41,1,1,,,,543,0,13,0,0,0,2,5.25,0.01,0.2
+Vinciati,VINCIATI Giulio,Udinese,A,NO,19,1,1,,,,,0,13,,,,,,0.16,4.5
+Ale Gomes,GOMES Alejandro Furtado,Venezia,D,NO,18,1,1,,,,7454,0,13,0,0,0,,,0.16,2.6
+Berardi L,,Venezia,C,SI,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+,DABO Lamine,Venezia,C,,22,1,,,,non presente in Fantamaster: ruolo dal primo file,,0,13,,,,,,0.16,3.3
+Fanne,,Venezia,C,NO,,1,1,,,"solo Fantamaster: età mancante, quotazione = Fantamaster",,0,13,,,,,,0.16,3.3
+Grandi,GRANDI Matteo,Venezia,P,NO,34,1,1,,,,6671,0,13,0,0,0,,,0.16,2.5
+Pozzi A,POZZI Alessio,Venezia,P,NO,26,1,1,,,,7531,0,13,0,0,0,,,0.16,2.5

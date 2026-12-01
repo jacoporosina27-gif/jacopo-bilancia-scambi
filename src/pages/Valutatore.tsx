@@ -1,0 +1,168 @@
+import { useState } from 'react';
+import { setState, useApp, useDerived } from '../store';
+import { breakdown, itemValue, sideValue, verdict, type Universe } from '../model/model';
+import type { Item, Side } from '../model/types';
+import { PlayerEditor, adjTags } from '../ui/PlayerEditor';
+import { PlayerExplain, PlayerInfo } from '../ui/PlayerExplain';
+import { f0 } from '../ui/format';
+
+type K = 'A' | 'B';
+
+function updateSide(k: K, fn: (s: Side) => Side) {
+  setState((s) => ({ ...s, trade: { ...s.trade, [k]: fn(s.trade[k]) } }));
+}
+
+export function Scale({ va, vb, teamA, teamB }: { va: number; vb: number; teamA: string; teamB: string }) {
+  const v = verdict(va, vb, teamA, teamB);
+  // A cede di più → vantaggio a B → ago verso B (destra)
+  const left = 50 + Math.max(-1, Math.min(1, v.s)) * 45;
+  return (
+    <div className="scale">
+      <div className="tot"><div className="lab">{teamA} cede</div><div className="big">{f0(va)}</div></div>
+      <div className="mid"><div className="big">⇄</div></div>
+      <div className="tot r"><div className="lab">{teamB} cede</div><div className="big">{f0(vb)}</div></div>
+      <div className="beam" aria-hidden="true">
+        <div className="rail" /><div className="zone" /><div className="needle" style={{ left: `${left}%` }} />
+      </div>
+      <div className={`verd ${v.level}`} role="status">{v.label}</div>
+    </div>
+  );
+}
+
+export function Valutatore() {
+  const { trade, settings: S } = useApp();
+  const { u, rose } = useDerived();
+  const va = sideValue(u, trade.A.items, S.dB);
+  const vb = sideValue(u, trade.B.items, S.dA);
+  return (
+    <>
+      <section className="band top">
+        <div className="wrap">
+          <h1>Bilancia degli scambi</h1>
+          <p>Valore di ciò che ogni squadra cede, in punti: rendimento, età, rischio di perdere il giocatore, valore di svincolo FantaMaster, pick e crediti.</p>
+          <Scale va={va} vb={vb} teamA={trade.A.team} teamB={trade.B.team} />
+        </div>
+      </section>
+      <section className="band">
+        <div className="wrap cols">
+          <SideCard k="A" side={trade.A} u={u} teams={rose.teams} otherTeam={trade.B.team} />
+          <SideCard k="B" side={trade.B} u={u} teams={rose.teams} otherTeam={trade.A.team} />
+        </div>
+        <div className="wrap">
+          <p className="hint">Ogni elemento è valutato con lo sconto della squadra che lo riceve. Scarto sotto l'8% = equilibrato, sotto il 20% = leggermente a favore.</p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function SideCard({ k, side, u, teams, otherTeam }: { k: K; side: Side; u: Universe; teams: string[]; otherTeam: string }) {
+  const { settings: S } = useApp();
+  const dRecv = k === 'A' ? S.dB : S.dA;
+  const [g, setG] = useState('');
+  const [pick, setPick] = useState(1);
+  const [cr, setCr] = useState(5);
+  const [swOwn, setSwOwn] = useState(10);
+  const [swOther, setSwOther] = useState(1);
+  const [open, setOpen] = useState<string | null>(null);
+  const roster = u.players
+    .filter((p) => u.owners[p.nome] === side.team && !side.items.some((i) => i.t === 'g' && i.n === p.nome))
+    .sort((a, b) => b.q - a.q);
+  const add = (it: Item) => updateSide(k, (s) => ({ ...s, items: [...s.items, it] }));
+  const remove = (i: number) => updateSide(k, (s) => ({ ...s, items: s.items.filter((_, j) => j !== i) }));
+
+  return (
+    <div className={`side ${k === 'B' ? 'b' : ''}`}>
+      <label htmlFor={`t${k}`}>Squadra {k}</label>
+      <select id={`t${k}`} value={side.team}
+        onChange={(e) => updateSide(k, (s) => ({ team: e.target.value, items: s.items.filter((i) => i.t !== 'g') }))}>
+        {teams.map((t) => <option key={t} disabled={t === otherTeam}>{t}</option>)}
+      </select>
+
+      <label htmlFor={`g${k}`}>Cede il giocatore</label>
+      <div className="row">
+        <select id={`g${k}`} value={g} onChange={(e) => setG(e.target.value)}>
+          <option value="">Scegli dalla rosa…</option>
+          {roster.map((p) => <option key={p.nome} value={p.nome}>{p.nome} · {p.ruolo} · {p.squadra} · quot. {p.q}</option>)}
+        </select>
+        <button className="pri" onClick={() => { if (g) { add({ t: 'g', n: g }); setG(''); } }}>Aggiungi</button>
+      </div>
+
+      <details className="more">
+        <summary>Pick, pick swap, crediti</summary>
+        <div className="row">
+          <div>
+            <label htmlFor={`p${k}`}>Cede la pick (draft di settembre)</label>
+            <select id={`p${k}`} value={pick} onChange={(e) => setPick(+e.target.value)}>
+              {Array.from({ length: 20 }, (_, i) => <option key={i} value={i + 1}>{i + 1}{i < 10 ? ' (1° giro)' : ' (2° giro)'}</option>)}
+            </select>
+          </div>
+          <button onClick={() => add({ t: 'p', n: pick })}>Aggiungi pick</button>
+        </div>
+        <div className="row">
+          <div>
+            <label htmlFor={`so${k}`}>Pick swap: pick di {otherTeam}</label>
+            <input id={`so${k}`} type="number" min={1} max={20} value={swOwn} onChange={(e) => setSwOwn(+e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor={`sm${k}`}>pick di {side.team}</label>
+            <input id={`sm${k}`} type="number" min={1} max={20} value={swOther} onChange={(e) => setSwOther(+e.target.value)} />
+          </div>
+          <button onClick={() => add({ t: 'swap', own: clampPick(swOwn), other: clampPick(swOther) })}>Cedi lo swap</button>
+        </div>
+        <p className="hint">{otherTeam} ottiene la migliore tra le due pick. Ordine inverso alla classifica: ultimo = pick 1, primo = pick 10 (2° giro: 11–20).</p>
+        <div className="row">
+          <div>
+            <label htmlFor={`c${k}`}>Cede crediti</label>
+            <input id={`c${k}`} type="number" min={1} max={200} value={cr} onChange={(e) => setCr(+e.target.value)} />
+          </div>
+          <button onClick={() => add({ t: 'c', n: Math.max(1, cr || 0) })}>Aggiungi crediti</button>
+        </div>
+      </details>
+
+      <ul className="items">
+        {side.items.length === 0 && <li className="empty">Nessun elemento</li>}
+        {side.items.map((it, i) => {
+          const v = itemValue(u, it, dRecv);
+          if (it.t === 'g') {
+            const p = u.byName.get(it.n);
+            if (!p) return <li key={i}><div className="n">{it.n} (non trovato)</div><div /><button className="x" onClick={() => remove(i)}>✕</button></li>;
+            const a = u.adj[p.nome];
+            const b = breakdown(p, dRecv, a, u);
+            const tags = adjTags(a);
+            const key = `${k}${i}`;
+            return (
+              <li key={i}>
+                <div>
+                  <div className="n">{p.nome} <span className="tag">{p.ruolo}</span></div>
+                  <PlayerInfo p={p} />
+                  {tags.length > 0 && <div className="s acc">{tags.join(' · ')}{a?.nota ? ` · “${a.nota}”` : ''}</div>}
+                  {!tags.length && a?.nota && <div className="s acc">“{a.nota}”</div>}
+                  <PlayerExplain p={p} b={b} S={u.S} />
+                  <button className="link" onClick={() => setOpen(open === key ? null : key)}>
+                    {open === key ? 'Chiudi correzioni' : 'Correzioni (prestito, infortuni, mercato, ±30%)'}
+                  </button>
+                  {open === key && <PlayerEditor p={p} adj={a} />}
+                </div>
+                <div className="v">{f0(v)}</div>
+                <button className="x" onClick={() => remove(i)} aria-label={`Rimuovi ${p.nome}`}>✕</button>
+              </li>
+            );
+          }
+          const title = it.t === 'p' ? `Pick n° ${it.n} (draft di settembre)` : it.t === 'c' ? `${it.n} crediti` : `Pick swap: ${otherTeam} ${it.own} ↔ ${side.team} ${it.other}`;
+          const sub = it.t === 'p' ? `valore del ${it.n}° miglior svincolato` : it.t === 'c' ? 'spendibili solo se una finestra è aperta' : it.other < it.own ? `${otherTeam} sale dalla ${it.own} alla ${it.other}` : `con queste posizioni lo swap non cambia nulla`;
+          return (
+            <li key={i}>
+              <div><div className="n">{title}</div><div className="s">{sub}</div></div>
+              <div className="v">{f0(v)}</div>
+              <button className="x" onClick={() => remove(i)} aria-label="Rimuovi">✕</button>
+            </li>
+          );
+        })}
+      </ul>
+      {side.items.length > 0 && <div className="sum">Totale ceduto da {side.team}: <b>{f0(sideValue(u, side.items, dRecv))}</b></div>}
+    </div>
+  );
+}
+
+const clampPick = (n: number) => Math.max(1, Math.min(20, Math.round(n) || 1));

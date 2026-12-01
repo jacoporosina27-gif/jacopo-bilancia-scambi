@@ -1,0 +1,80 @@
+export type Ruolo = 'P' | 'D' | 'C' | 'A';
+export const RUOLI: Ruolo[] = ['P', 'D', 'C', 'A'];
+
+/** Un giocatore del listone (dati "oggettivi", aggiornati dagli import). */
+export interface Player {
+  /** Nome formato FantaMaster: chiave usata nelle rose. */
+  nome: string;
+  nomeCompleto: string;
+  squadra: string;
+  ruolo: Ruolo;
+  trequartista: boolean;
+  /** null = età sconosciuta (il modello usa 24, come il prototipo). */
+  eta: number | null;
+  /** Quotazione Fantacalcio-Online: misura il rendimento. */
+  q: number;
+  /** Quotazione FantaMaster: valore di svincolo in crediti. */
+  qf: number;
+  fcId: string;
+  /** Statistiche stagione in corso: partite a voto, partite giocate dalla squadra, fantamedia. */
+  pv: number;
+  g: number;
+  fm: number;
+  /** Stagione precedente: partite a voto e fantamedia (0 = non era in Serie A). */
+  ppv: number;
+  pfm: number;
+}
+
+export type Mercato = 'nessuna' | 'estero' | 'trattativa' | 'serieA' | 'rinnovato';
+
+export const MERCATO_LABEL: Record<Mercato, string> = {
+  nessuna: 'Nessuna voce',
+  estero: "Voci dall'estero",
+  trattativa: 'Trattativa avanzata con club estero',
+  serieA: 'Possibile trasferimento in Serie A',
+  rinnovato: 'Rinnovato / incedibile',
+};
+
+/** Correzioni manuali salvate per giocatore. */
+export interface PlayerAdj {
+  /** Correzione sulla quotazione, da -0.3 a +0.3. */
+  k?: number;
+  nota?: string;
+  /** In prestito da club estero (rischio di rientro alla fine della stagione). */
+  loan?: boolean;
+  /** Giornate saltate per infortunio/squalifica. */
+  inj?: number;
+  /** Titolarità forzata (0..1); null/undefined = stimata. */
+  tit?: number | null;
+  mercato?: Mercato;
+  /** Forma recente, da -0.15 a +0.15, solo sulla stagione in corso. */
+  forma?: number;
+}
+
+export interface Settings {
+  N: number;
+  w0: number;
+  dA: number;
+  dB: number;
+  c: number;
+  cu: number;
+  rp: number;
+  al: number;
+  dq: number;
+  /** Probabilità di retrocessione per squadra di Serie A. */
+  rel: Record<string, number>;
+  /** Spostamento della curva età dei portieri, in anni (0 = come gli altri). */
+  gkShift: number;
+}
+
+export type Item =
+  | { t: 'g'; n: string }
+  | { t: 'p'; n: number }
+  | { t: 'c'; n: number }
+  /** Pick swap ceduto: chi lo riceve ottiene la migliore tra la sua pick (own) e quella di chi cede (other). */
+  | { t: 'swap'; own: number; other: number };
+
+export interface Side {
+  team: string;
+  items: Item[];
+}
