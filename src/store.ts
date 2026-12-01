@@ -20,7 +20,7 @@ export interface DataSet {
   classifica: RigaClassifica[] | null;
   calendario: Calendario | null;
   /** Data dell'ultimo import per fonte (YYYY-MM-DD). */
-  dates: { fco?: string; fm?: string; rose?: string; stats?: string; statsPrev?: string; voti?: string; classifica?: string; calendario?: string };
+  dates: { fco?: string; fm?: string; rose?: string; stats?: string; statsPrev?: string; voti?: string; classifica?: string; calendario?: string; fcit?: string };
 }
 
 /** Storico quotazioni: nome → [data, quotazione, quotazione FM][] */

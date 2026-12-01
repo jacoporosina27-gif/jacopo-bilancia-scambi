@@ -230,20 +230,20 @@ function ApplyBar() {
 
 /** Rilancia la proiezione con le rose dopo lo scambio e confronta punti attesi e probabilità di vittoria. */
 function EffettoClassifica() {
-  const { trade, adj, regole } = useApp();
-  const { players, rose, classifica, calendario } = useDerived();
+  const { trade, adj, regole, settings } = useApp();
+  const { players, rose, classifica, calendario, u } = useDerived();
   const [res, setRes] = useState<{ key: string; before: SimTeamResult[]; after: SimTeamResult[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const ga = trade.A.items.filter((i) => i.t === 'g');
   const gb = trade.B.items.filter((i) => i.t === 'g');
-  const key = JSON.stringify([trade, adj, regole, rose]);
+  const key = JSON.stringify([trade, adj, regole, rose, settings]);
   if (!ga.length && !gb.length) return null;
   const run = async () => {
     setBusy(true);
     const after = { ...rose, owners: { ...rose.owners } };
     for (const i of ga) after.owners[i.n] = trade.B.team;
     for (const i of gb) after.owners[i.n] = trade.A.team;
-    const base = { players, adj, classifica, calendario, regole, run: 2000, seed: 7 };
+    const base = { players, adj, classifica, calendario, regole, run: 2000, seed: 7, S: settings, cal: u.cal };
     const [b, a] = await runSim([buildSimInput({ ...base, rose }), buildSimInput({ ...base, rose: after })]);
     setRes({ key, before: b, after: a });
     setBusy(false);

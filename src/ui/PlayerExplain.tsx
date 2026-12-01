@@ -19,6 +19,13 @@ export function PlayerExplain({ p, b, S }: { p: Player; b: Breakdown; S: Setting
         Statistiche: {p.pv}/{p.g} partite a voto (scorsa stagione {p.ppv}/38), media voto {p.mv || '–'}, fantamedia {p.fm || '–'} · titolarità{' '}
         {pct(b.stat.tit)} · quotazione da statistiche {f0(b.stat.qs)}
       </div>
+      <div className="s">
+        Quotazione usata <b>{b.qMix.toFixed(1)}</b>: Fantacalcio-Online {p.nomeCompleto ? b.qFco : '–'}
+        {b.qFvm != null && <> · da FVM {p.fvm} {p.rFc && p.rFc !== p.ruolo ? <>(ruolo Fantacalcio.it {p.rFc}, convertito in {p.ruolo} FantaMaster)</> : null} → {b.qFvm.toFixed(1)}</>}
+        {' '}· bonus a partita {b.stat.bonus.toFixed(2)}{p.rm ? ` (Mantra ${p.rm})` : ''}
+        {b.stat.rig > 0 && <> · rigorista ({Math.round(b.stat.rigShare * 100)}% dei rigori, +{b.stat.rig.toFixed(2)} a partita)</>}
+        {p.ceduto && <> · <b className="no">risulta tra i ceduti di Fantacalcio.it</b></>}
+      </div>
       <ul className="parts">
         <li><span>Rendimento in {S.N} stagioni</span><b>{f0(b.perf)}</b></li>
         {b.modPart > 0.5 && <li><span>di cui modificatore difesa (media voto stimata {b.stat.mvb.toFixed(2)})</span><b>+{f0(b.modPart)}</b></li>}

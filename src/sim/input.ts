@@ -1,6 +1,6 @@
 import type { Rose, RigaClassifica, Calendario } from '../data/base';
-import { stat } from '../model/model';
-import type { Player, PlayerAdj } from '../model/types';
+import { stat, type Calibrazione } from '../model/model';
+import type { Player, PlayerAdj, Settings } from '../model/types';
 import type { Regole } from '../model/regole';
 import type { SimInput, SimTeam } from './simula';
 
@@ -15,6 +15,9 @@ export function buildSimInput(o: {
   run?: number;
   seed?: number;
   mod?: boolean;
+  /** impostazioni del modello (bonus a parte, rigori, Mantra…) e calibrazione: senza, metodo del prototipo */
+  S?: Settings;
+  cal?: Calibrazione;
 }): SimInput {
   const byName = new Map(o.players.map((p) => [p.nome, p]));
   const squadre: SimTeam[] = o.rose.teams.map((nome) => {
@@ -25,7 +28,7 @@ export function buildSimInput(o: {
       .filter((p): p is Player => !!p)
       .map((p) => {
         const a = o.adj[p.nome];
-        const s = stat(p, a?.inj, a?.tit);
+        const s = stat(p, { inj: a?.inj, tit: a?.tit, S: o.S, cal: o.cal });
         return { ruolo: p.ruolo, fm: s.fmb, mv: s.mvb, tit: s.tit };
       });
     return { nome, giocatori, punti: c?.punti ?? 0, fantapunti: c?.fantapunti ?? 0 };

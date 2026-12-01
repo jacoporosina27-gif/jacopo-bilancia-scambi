@@ -26,9 +26,25 @@ export interface Player {
   /** Media voto stagione in corso e precedente (0 = non disponibile). */
   mv: number;
   pmv: number;
+  /** Rigori calciati / segnati / sbagliati, stagione in corso e precedente. */
+  gol?: number;
+  ass?: number;
+  rc?: number;
+  rpiu?: number;
+  rmeno?: number;
+  prc?: number;
+  prpiu?: number;
+  prmeno?: number;
+  /** Ruolo Mantra (Fantacalcio.it), es. "W;A". Usato solo per stimare i bonus, mai come ruolo. */
+  rm?: string;
+  /** Quotazioni Fantacalcio.it: FVM, quotazione attuale, ruolo classic Fantacalcio.it, ceduto. */
+  fvm?: number;
+  qtA?: number;
+  rFc?: string;
+  ceduto?: boolean;
 }
 
-export type Mercato = 'nessuna' | 'estero' | 'trattativa' | 'serieA' | 'rinnovato';
+export type Mercato = 'nessuna' | 'estero' | 'trattativa' | 'serieA' | 'rinnovato' | 'ceduto';
 
 export const MERCATO_LABEL: Record<Mercato, string> = {
   nessuna: 'Nessuna voce',
@@ -36,6 +52,7 @@ export const MERCATO_LABEL: Record<Mercato, string> = {
   trattativa: 'Trattativa avanzata con club estero',
   serieA: 'Possibile trasferimento in Serie A',
   rinnovato: 'Rinnovato / incedibile',
+  ceduto: 'Ceduto all’estero a titolo definitivo',
 };
 
 /** Correzioni manuali salvate per giocatore. */
@@ -72,6 +89,16 @@ export interface Settings {
   modOn: boolean;
   /** Punti (scala quotazione) per +1 di media voto sopra 6. */
   KM: number;
+  /** Peso dell'FVM Fantacalcio.it (convertito nel ruolo FantaMaster) rispetto alla quotazione Fantacalcio-Online. */
+  wF: number;
+  /** Bonus (fantamedia − media voto) stimati a parte, con metà peso alla stagione precedente. */
+  bonusSep: boolean;
+  /** Rigorista: rigori tolti dai bonus e sostituiti dal valore atteso dei rigori futuri. */
+  rigOn: boolean;
+  /** Bonus di partenza per ruolo Mantra invece che per ruolo FantaMaster. */
+  mantraOn: boolean;
+  /** La stagione precedente pesa sempre meno man mano che si gioca. */
+  decayOn: boolean;
 }
 
 export type Item =

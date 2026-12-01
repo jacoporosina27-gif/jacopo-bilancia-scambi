@@ -6,12 +6,12 @@ import { pct } from '../ui/format';
 
 export function Proiezione() {
   const { adj, regole, settings, data } = useApp();
-  const { players, rose, classifica, calendario } = useDerived();
+  const { players, rose, classifica, calendario, u } = useDerived();
   const [run, setRun] = useState(3000);
   const [mod, setMod] = useState(true);
   const [seed, setSeed] = useState(11);
-  const key = JSON.stringify([run, mod, seed, regole, data.rose, data.classifica, data.calendario, data.stats, data.fco, data.fm, adj, settings.KM]);
-  const { res, busy } = useSim(() => [buildSimInput({ players, rose, adj, classifica, calendario, regole, run, seed, mod })], key);
+  const key = JSON.stringify([run, mod, seed, regole, data.rose, data.classifica, data.calendario, data.stats, data.fco, data.fm, adj, settings.bonusSep, settings.rigOn, settings.mantraOn, settings.decayOn]);
+  const { res, busy } = useSim(() => [buildSimInput({ players, rose, adj, classifica, calendario, regole, run, seed, mod, S: settings, cal: u.cal })], key);
   const r = res?.[0];
   const giocate = Math.max(...classifica.map((c) => c.pg));
   const maxPts = r ? Math.max(...r.map((x) => x.p90)) : 100;

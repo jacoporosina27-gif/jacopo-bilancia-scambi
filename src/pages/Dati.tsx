@@ -11,7 +11,7 @@ import { BASE_DATE } from '../data/base';
 
 const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString('it-IT') : `${new Date(BASE_DATE).toLocaleDateString('it-IT')} (dati inclusi)`);
 
-type Kind = 'fco' | 'fm' | 'rose' | 'stats' | 'statsPrev' | 'voti';
+type Kind = 'fco' | 'fm' | 'fcit' | 'rose' | 'stats' | 'statsPrev' | 'voti';
 
 interface Pending {
   kind: Kind;
@@ -55,6 +55,22 @@ export function Dati() {
           const linked = Object.values(st).filter((x) => x.ppv > 0).length;
           setPending({ kind, file: f.name, patch: { stats: st, statsPrev: rows }, summary: <p>Stagione {stagione || '?'}: {rows.length} righe · {linked} giocatori del listone agganciati per Id con presenze nella stagione precedente.</p> });
         }
+      } else if (kind === 'fcit') {
+        const { parseFcitWorkbook } = await import('../import/parsers');
+        const { attachFcit } = await import('../import/stats');
+        const { rows, stagione } = parseFcitWorkbook(readWorkbook(buf));
+        const current: Record<string, Stats> = data.stats ?? BASE_SOURCES.stats;
+        const res = attachFcit(players, current, rows);
+        const diversi = players.filter((p) => res.stats[p.nome]?.rFc && ['P', 'D', 'C', 'A'].includes(res.stats[p.nome].rFc!) && res.stats[p.nome].rFc !== p.ruolo);
+        const cedutiInRosa = players.filter((p) => res.stats[p.nome]?.ceduto && rose.owners[p.nome]);
+        const ch = players.filter((p) => (current[p.nome]?.fvm ?? 0) !== (res.stats[p.nome]?.fvm ?? 0));
+        setPending({ kind, file: f.name, patch: { stats: res.stats }, summary: (
+          <div>
+            <p>Stagione {stagione || '?'} · FVM abbinato a {res.abbinati} giocatori del listone · {ch.length} FVM cambiati · {res.senza.length} senza quotazione Fantacalcio.it</p>
+            <p className="s">Ruolo Fantacalcio.it diverso da FantaMaster ({diversi.length}): il loro FVM viene convertito nel ruolo FantaMaster. {diversi.map((p) => `${p.nome} ${res.stats[p.nome].rFc}→${p.ruolo}`).join(', ')}</p>
+            {cedutiInRosa.length > 0 && <p className="err">In rosa ma tra i “Ceduti” di Fantacalcio.it: {cedutiInRosa.map((p) => `${p.nome} (${rose.owners[p.nome]})`).join(', ')}. Se è una cessione definitiva all'estero, impostalo nelle correzioni del giocatore (voci di mercato → ceduto); se è un prestito, mettilo fuori rosa.</p>}
+          </div>
+        ) });
       } else if (kind === 'voti') {
         const { parseVotiWorkbook } = await import('../import/parsers');
         const { attachVoti } = await import('../import/forma');
@@ -91,6 +107,7 @@ export function Dati() {
   const sources: [Kind, string, string, string][] = [
     ['fco', 'Listone Fantacalcio-Online', '.xlsx', 'Aggiorna età e quotazione (rendimento). Stesso formato di quotazioni_fantacalcio_online.xlsx.'],
     ['fm', 'Quotazioni e ruoli FantaMaster', '.pdf,.csv,.xlsx', 'Aggiorna ruoli, squadra e quotazione FantaMaster (valore di svincolo). PDF esportato da FantaMaster oppure CSV/Excel con colonne Nome, Squadra, Ruolo, Quotazione.'],
+    ['fcit', 'Quotazioni Fantacalcio.it (FVM)', '.xlsx', 'Excel “Quotazioni Fantacalcio” (fogli Tutti e Ceduti): usa solo FVM e quotazione. I ruoli di Fantacalcio.it servono a convertire l’FVM nel ruolo FantaMaster, mai come ruoli della lega.'],
     ['rose', 'Rose della lega', '.xlsx', "Export dall'app della lega: un foglio per squadra, riga 1 \"NOME SQUADRA (X MILIONI)\"."],
     ['stats', 'Statistiche stagione in corso', '.xlsx', 'Statistiche Fantacalcio.it (foglio "Tutti"): partite a voto, media voto, fantamedia. Ogni settimana.'],
     ['statsPrev', 'Statistiche stagione precedente', '.xlsx', 'Stesso formato, stagione scorsa: si aggancia per Id. Una volta a inizio stagione.'],
@@ -121,7 +138,7 @@ export function Dati() {
               </label>
               {k === 'voti'
                 ? Object.keys(data.voti).length > 0 && <VotiList />
-                : data[k] && <button className="link" onClick={() => reset(k)}>{k === 'statsPrev' ? 'Rimuovi' : "Torna ai dati inclusi nell'app"}</button>}
+                : k !== 'fcit' && data[k] && <button className="link" onClick={() => reset(k)}>{k === 'statsPrev' ? 'Rimuovi' : "Torna ai dati inclusi nell'app"}</button>}
             </div>
           ))}
         </div>
@@ -137,6 +154,12 @@ export function Dati() {
             </div>
           </div>
         )}
+
+        <div className="card" style={{ marginTop: 16 }}>
+          <b>Pubblica il listone aggiornato</b>
+          <p className="hint">Scarica il listone unificato con tutti gli import fatti qui (quotazioni, FantaMaster, statistiche, FVM) e mettilo in <code>public/dati/listone.csv</code> per condividerlo con la lega (vedi README).</p>
+          <button onClick={async () => { const { listoneToCsv } = await import('../data/listoneCsv'); downloadText('listone.csv', listoneToCsv(players)); }}>Scarica listone.csv</button>
+        </div>
 
         <LegaSection />
 
@@ -292,6 +315,14 @@ function VotiList() {
       {top.length > 0 && <div>In forma: {top.filter(([, f]) => f > 0).slice(0, 5).map(([n, f]) => `${n} +${Math.round(f * 100)}%`).join(', ') || '—'} · Fuori forma: {top.slice(-5).reverse().filter(([, f]) => f < 0).map(([n, f]) => `${n} ${Math.round(f * 100)}%`).join(', ') || '—'}</div>}
     </div>
   );
+}
+
+function downloadText(name: string, text: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function download(name: string, text: string) {

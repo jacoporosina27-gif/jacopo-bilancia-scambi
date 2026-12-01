@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { BASE_PLAYERS, BASE_ROSE, SCAMBI_STORICI } from '../data/base';
-import { defaultSettings, makeUniverse, sideValue, stat, value, breakdown } from './model';
+import { defaultSettings, LEGACY, makeUniverse, sideValue, stat, value, breakdown } from './model';
 import type { PlayerAdj, Settings } from './types';
 import { modificatore, modificatoreSquadra, golDa } from './regole';
 import fs from 'node:fs';
 import Papa from 'papaparse';
 
 const squadre = [...new Set(BASE_PLAYERS.map((p) => p.squadra))];
-// I valori del prototipo sono senza modificatore difesa: i test di parità lo spengono.
+// I valori del prototipo sono senza modificatore difesa e senza le correzioni nuove (FVM, bonus, rigori…):
+// i test di parità usano le impostazioni LEGACY.
 const uni = (patch: Partial<Settings> = {}, adj: Record<string, PlayerAdj> = {}) =>
-  makeUniverse(BASE_PLAYERS, BASE_ROSE.owners, adj, { ...defaultSettings(squadre), modOn: false, ...patch });
+  makeUniverse(BASE_PLAYERS, BASE_ROSE.owners, adj, { ...defaultSettings(squadre), ...LEGACY, ...patch });
 const P = (n: string) => {
   const p = BASE_PLAYERS.find((x) => x.nome === n);
   if (!p) throw new Error('manca ' + n);

@@ -2,7 +2,15 @@ import { leagueDefaults, setSettings, setState, useApp, useDerived } from '../st
 import { REL_DEFAULT } from '../model/model';
 import type { Settings } from '../model/types';
 
-type NumKey = Exclude<keyof Settings, 'rel' | 'modOn'>;
+type BoolKey = 'modOn' | 'bonusSep' | 'rigOn' | 'mantraOn' | 'decayOn';
+type NumKey = Exclude<keyof Settings, 'rel' | BoolKey>;
+const FLAGS: [BoolKey, string][] = [
+  ['modOn', 'Modificatore difesa nel valore di portieri e difensori'],
+  ['bonusSep', 'Bonus (fantamedia − media voto) stimati a parte, stagione scorsa a metà peso'],
+  ['rigOn', 'Rigoristi: rigori tolti dai bonus e sostituiti dal valore atteso dei rigori futuri'],
+  ['mantraOn', 'Bonus di partenza per ruolo Mantra (ali, trequartisti, punte, mediani…)'],
+  ['decayOn', 'La stagione scorsa pesa sempre meno man mano che si gioca'],
+];
 const SLIDERS: [NumKey, string, number, number, number, string?][] = [
   ['N', 'Stagioni considerate', 2, 6, 1],
   ['w0', 'Quota di stagione ancora da giocare', 0.2, 1, 0.05, '(38 − giornate giocate) / 38'],
@@ -15,6 +23,7 @@ const SLIDERS: [NumKey, string, number, number, number, string?][] = [
   ['dq', 'Qualità del draft rispetto agli svincolati di oggi', 0.5, 1.5, 0.05],
   ['gkShift', 'Portieri: curva età spostata di (anni)', 0, 3, 1, 'i portieri calano più tardi; 0 = come gli altri'],
   ['KM', 'Modificatore difesa: punti per +1 di media voto', 0, 30, 1, 'bonus = KM × titolarità × (media voto stimata − 6), ×0,75 per i difensori'],
+  ['wF', 'Peso dell’FVM Fantacalcio.it nella quotazione', 0, 1, 0.1, '0 = solo Fantacalcio-Online, 1 = solo FVM (convertito nel ruolo FantaMaster)'],
 ];
 
 export function WeightsPanel({ compact = false }: { compact?: boolean }) {
@@ -32,10 +41,13 @@ export function WeightsPanel({ compact = false }: { compact?: boolean }) {
           </div>
         ))}
       </div>
-      <label className="chk">
-        <input type="checkbox" checked={S.modOn} onChange={(e) => setSettings({ modOn: e.target.checked })} />
-        Modificatore difesa nel valore di portieri e difensori
-      </label>
+      {FLAGS.map(([k, l]) => (
+        <label className="chk" key={k}>
+          <input type="checkbox" checked={S[k]} disabled={(k === 'rigOn' || k === 'mantraOn') && !S.bonusSep}
+            onChange={(e) => setSettings({ [k]: e.target.checked })} />
+          {l}
+        </label>
+      ))}
       <p className="hint">
         Sconto: quanto conta una stagione futura rispetto a quella in corso, per la squadra che <b>riceve</b>.
         Più basso se vuole vincere subito, più alto se ricostruisce.

@@ -80,6 +80,13 @@ Procedura per pubblicare dati nuovi:
 ## Note sul modello
 - Ogni elemento è valutato con lo **sconto della squadra che lo riceve**, per giocatori, pick e swap
   (il prototipo usava lo sconto di chi cede per i giocatori). Con i default (0.8 per entrambe) non cambia nulla.
-- Modificatore difesa (attivo di default, disattivabile in Pesi): ai portieri e ai difensori si aggiunge `KM × titolarità × (media voto stimata − 6)`, ×0,75 per i difensori, KM = 15. I test di parità con il prototipo lo spengono.
+- Modificatore difesa (attivo di default, disattivabile in Pesi): ai portieri e ai difensori si aggiunge `KM × titolarità × (media voto stimata − 6)`, ×0,75 per i difensori, KM = 15. I test di parità con il prototipo usano le impostazioni `LEGACY` (senza modificatore né correzioni nuove).
+- **Correzioni dall'analisi Da Cunha vs Zaccagni** (attive di default, ognuna disattivabile in Pesi):
+  - *bonus a parte*: media voto e bonus (fantamedia − media voto) stimati separatamente, i bonus della stagione scorsa a metà peso;
+  - *rigoristi*: i rigori sono tolti dai bonus e sostituiti dal valore atteso dei rigori futuri (quota dei rigori della squadra × rigori a partita della lega × 1,68);
+  - *ruolo Mantra*: il bonus di partenza è quello medio del ruolo Mantra (punte, trequartisti, ali, mediani…), ricalcolato sui dati a ogni import;
+  - *stagione scorsa che cala*: il suo peso si riduce di (38 − giornate giocate) / 38.
+- **FVM Fantacalcio.it** (peso `wF`, default 0,5): la quotazione usata è un mix tra Fantacalcio-Online e l'FVM convertito in scala quotazione (q ≈ a + b·√FVM per ruolo). I ruoli restano quelli FantaMaster: se Fantacalcio.it classifica il giocatore in un altro ruolo, l'FVM viene convertito passando dalla produzione attesa (titolarità × fantamedia) e dalla scala del ruolo FantaMaster. Tutti i coefficienti si ricalcolano dai dati.
+- Il listone pubblicato si rigenera dai file in `dati/fonti/` con `GENERA=1 npx vitest run scripts/genera-listone.test.ts`, oppure dall'app (Dati e regole → Scarica listone.csv).
 - Portieri: opzione "curva età spostata di N anni" nei pesi, a 0 di default.
 - Pick swap: chi lo ottiene riceve `valore(pick migliore) − valore(pick propria)`; se ha già la pick migliore vale 0.

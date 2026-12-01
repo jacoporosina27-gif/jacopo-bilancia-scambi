@@ -170,11 +170,16 @@ export interface StatRow {
   squadra: string;
   /** ruolo Fantacalcio.it: usato solo per l'abbinamento, mai come ruolo ufficiale */
   r: string;
+  /** ruolo Mantra */
+  rm: string;
   pv: number;
   mv: number;
   fm: number;
   gf: number;
   ass: number;
+  rc: number;
+  rpiu: number;
+  rmeno: number;
 }
 
 export function parseStatsWorkbook(wb: XLSX.WorkBook): { rows: StatRow[]; stagione: string } {
@@ -191,11 +196,15 @@ export function parseStatsWorkbook(wb: XLSX.WorkBook): { rows: StatRow[]; stagio
       nome,
       squadra: str(r[col['squadra']]),
       r: str(r[col['r']]),
+      rm: str(r[col['rm']]),
       pv: numOr(r[col['pv']]),
       mv: numOr(r[col['mv']]),
       fm: numOr(r[col['fm']]),
       gf: numOr(r[col['gf']]),
       ass: numOr(r[col['ass']]),
+      rc: numOr(r[col['rc']]),
+      rpiu: numOr(r[col['r+']]),
+      rmeno: numOr(r[col['r-']]),
     });
   }
   return { rows: out, stagione };
@@ -249,4 +258,49 @@ export function parseVotiWorkbook(wb: XLSX.WorkBook, fileName = ''): { giornata:
   }
   if (!out.length) throw new Error('Nessun voto trovato: servono le colonne Nome e Voto');
   return { giornata: gm ? Number(gm[1]) : 0, rows: out };
+}
+
+// ---------------------------------------------------------------------------
+// Quotazioni Fantacalcio.it (.xlsx): fogli "Tutti" e "Ceduti"
+// riga 1 titolo, riga 2 intestazioni Id, R, RM, Nome, Squadra, Qt.A, Qt.I, Diff., …, FVM, FVM M
+// Ruoli classic e Mantra di Fantacalcio.it: servono solo a pesare l'FVM, mai come ruoli della lega.
+// ---------------------------------------------------------------------------
+export interface FcitRow {
+  id: string;
+  r: string;
+  rm: string;
+  nome: string;
+  squadra: string;
+  qtA: number;
+  fvm: number;
+  ceduto: boolean;
+}
+
+export function parseFcitWorkbook(wb: XLSX.WorkBook): { rows: FcitRow[]; stagione: string } {
+  const out: FcitRow[] = [];
+  let stagione = '';
+  for (const sn of wb.SheetNames) {
+    const low = sn.toLowerCase();
+    const ceduto = low.startsWith('ceduti');
+    if (low !== 'tutti' && !ceduto) continue;
+    const rows = rowsOf(wb.Sheets[sn]);
+    const { idx, col } = findHeader(rows, ['Id', 'Nome', 'Squadra', 'FVM']);
+    if (!stagione) stagione = /(\d{4})\s*[-/ ]\s*(\d{2,4})/.exec(str(rows[0]?.[0]))?.slice(1, 3).join('/') ?? '';
+    for (const r of rows.slice(idx + 1)) {
+      const nome = str(r[col['nome']]);
+      if (!nome) continue;
+      out.push({
+        id: str(r[col['id']]),
+        r: str(r[col['r']]).toUpperCase(),
+        rm: str(r[col['rm']]),
+        nome,
+        squadra: str(r[col['squadra']]),
+        qtA: numOr(r[col['qt.a']]),
+        fvm: numOr(r[col['fvm']]),
+        ceduto,
+      });
+    }
+  }
+  if (!out.length) throw new Error('Nessuna quotazione trovata: serve il foglio "Tutti" con la colonna FVM');
+  return { rows: out, stagione };
 }

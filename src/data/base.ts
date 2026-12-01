@@ -38,6 +38,19 @@ export function parseListoneSources(csv: string): CsvSources {
       pfm: num(r.fm_2025_26),
       mv: num(r.mv_2026_27),
       pmv: num(r.mv_2025_26),
+      rm: r.ruolo_mantra || undefined,
+      gol: num(r.gol_2026_27),
+      ass: num(r.assist_2026_27),
+      rc: num(r.rc_2026_27),
+      rpiu: num(r.rsegnati_2026_27),
+      rmeno: num(r.rsbagliati_2026_27),
+      prc: num(r.rc_2025_26),
+      prpiu: num(r.rsegnati_2025_26),
+      prmeno: num(r.rsbagliati_2025_26),
+      fvm: num(r.fvm),
+      qtA: num(r.qt_a_fantacalcio_it),
+      rFc: r.ruolo_fantacalcio_it || '',
+      ceduto: r.ceduto === 'SI',
     };
   }
   return out;

@@ -104,6 +104,16 @@ export function buildStats(players: Player[], current: StatRow[], previous: Stat
     const old = prevStats[p.nome] ?? EMPTY_STATS;
     const pr = previous ? prevMatch.get(p.nome) : undefined;
     stats[p.nome] = {
+      ...old,
+      rm: c?.rm || pr?.rm || old.rm,
+      gol: c?.gf ?? 0,
+      ass: c?.ass ?? 0,
+      rc: c?.rc ?? 0,
+      rpiu: c?.rpiu ?? 0,
+      rmeno: c?.rmeno ?? 0,
+      prc: previous ? pr?.rc ?? 0 : old.prc,
+      prpiu: previous ? pr?.rpiu ?? 0 : old.prpiu,
+      prmeno: previous ? pr?.rmeno ?? 0 : old.prmeno,
       fcId: c?.id ?? pr?.id ?? old.fcId,
       pv: c?.pv ?? 0,
       g: g.get(p.squadra) ?? 0,
@@ -128,7 +138,36 @@ export function relinkPrevious(stats: Record<string, Stats>, previous: StatRow[]
   const out: Record<string, Stats> = {};
   for (const [n, s] of Object.entries(stats)) {
     const r = s.fcId ? byId.get(s.fcId) : undefined;
-    out[n] = { ...s, ppv: r?.pv ?? 0, pfm: r?.fm ?? 0, pmv: r?.mv ?? 0 };
+    out[n] = { ...s, ppv: r?.pv ?? 0, pfm: r?.fm ?? 0, pmv: r?.mv ?? 0, prc: r?.rc ?? 0, prpiu: r?.rpiu ?? 0, prmeno: r?.rmeno ?? 0, rm: s.rm || r?.rm };
   }
   return out;
+}
+
+/**
+ * Aggancia le quotazioni Fantacalcio.it (FVM) ai giocatori: per Id Fantacalcio, poi per squadra + cognome.
+ * Restituisce le statistiche aggiornate e i giocatori in rosa che risultano ceduti.
+ */
+export function attachFcit(players: Player[], stats: Record<string, Stats>, rows: import('./parsers').FcitRow[]) {
+  const byId = new Map(rows.filter((r) => r.id).map((r) => [r.id, r]));
+  const out: Record<string, Stats> = {};
+  const left: Player[] = [];
+  const found = new Map<string, import('./parsers').FcitRow>();
+  for (const p of players) {
+    const id = stats[p.nome]?.fcId;
+    const r = id ? byId.get(id) : undefined;
+    if (r) found.set(p.nome, r);
+    // se ha già un Id e non compare tra le quotazioni, non lo si cerca per nome (eviterebbe omonimi)
+    else if (!id) left.push(p);
+  }
+  const used = new Set([...found.values()]);
+  const asStat: StatRow[] = rows.filter((r) => !used.has(r)).map((r) => ({ id: r.id, nome: r.nome, squadra: r.squadra, r: r.r, rm: r.rm, pv: 0, mv: 0, fm: 0, gf: 0, ass: 0, rc: 0, rpiu: 0, rmeno: 0 }));
+  const byName = matchStatRows(asStat, left);
+  const back = new Map(asStat.map((s, i) => [s, rows.filter((r) => !used.has(r))[i]]));
+  for (const [n, s] of byName) found.set(n, back.get(s)!);
+  for (const p of players) {
+    const old = stats[p.nome] ?? EMPTY_STATS;
+    const r = found.get(p.nome);
+    out[p.nome] = { ...old, fvm: r?.fvm ?? 0, qtA: r?.qtA ?? 0, rFc: r?.r ?? '', rm: old.rm || r?.rm, ceduto: r?.ceduto ?? false, fcId: old.fcId || r?.id || '' };
+  }
+  return { stats: out, abbinati: found.size, senza: players.filter((p) => !found.has(p.nome)).map((p) => p.nome) };
 }

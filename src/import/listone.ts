@@ -28,6 +28,19 @@ export interface Stats {
   /** Media voto (senza bonus/malus), stagione in corso e precedente. */
   mv: number;
   pmv: number;
+  gol?: number;
+  ass?: number;
+  rc?: number;
+  rpiu?: number;
+  rmeno?: number;
+  prc?: number;
+  prpiu?: number;
+  prmeno?: number;
+  rm?: string;
+  fvm?: number;
+  qtA?: number;
+  rFc?: string;
+  ceduto?: boolean;
 }
 
 export const EMPTY_STATS: Stats = { fcId: '', pv: 0, g: 0, fm: 0, ppv: 0, pfm: 0, mv: 0, pmv: 0 };

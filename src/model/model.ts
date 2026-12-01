@@ -17,7 +17,19 @@ export function defaultSettings(squadreSerieA: string[]): Settings {
     gkShift: 0,
     modOn: true,
     KM: 15,
+    wF: 0.5,
+    bonusSep: true,
+    rigOn: true,
+    mantraOn: true,
+    decayOn: true,
   };
+}
+
+/** Impostazioni del prototipo (per i test di parità): niente modificatore né correzioni nuove. */
+export const LEGACY: Partial<Settings> = { modOn: false, wF: 0, bonusSep: false, rigOn: false, mantraOn: false, decayOn: false };
+
+export function legacySettings(squadre: string[]): Settings {
+  return { ...defaultSettings(squadre), ...LEGACY };
 }
 
 // ---------------------------------------------------------------------------
@@ -61,20 +73,55 @@ export const FA: Record<Ruolo, [number, number]> = {
 export interface StatResult {
   /** Titolarità stimata (0..1). */
   tit: number;
-  /** Fantamedia "shrinkata". */
+  /** Fantamedia "shrinkata" (= media voto + bonus + rigori se i bonus sono stimati a parte). */
   fmb: number;
   /** Media voto "shrinkata" (stesso metodo). */
   mvb: number;
+  /** Bonus a partita stimati (fantamedia − media voto, rigori esclusi se rigOn). */
+  bonus: number;
+  /** Valore atteso dei rigori a partita (0 se non rigorista o rigOn spento). */
+  rig: number;
+  /** Quota dei rigori della squadra calciati dal giocatore. */
+  rigShare: number;
   /** Quotazione implicita dalle statistiche. */
   qs: number;
 }
 
-export function stat(p: Player, inj = 0, titOverride?: number | null): StatResult {
-  const g = Math.max(1, p.g - (inj || 0));
+/** Valori ricavati da tutto il listone (si ricalcolano a ogni import). */
+export interface Calibrazione {
+  /** Bonus a partita medio per ruolo Mantra principale (rigori esclusi). */
+  bonusMantra: Record<string, number>;
+  /** Rigori calciati per partita di squadra (media della lega). */
+  rigRate: number;
+  /** Rigori calciati per squadra (stagione in corso). */
+  rigTeam: Record<string, number>;
+  /** FVM → quotazione: q ≈ a + b·√FVM, per ruolo (stesso ruolo nelle due fonti). */
+  fvm: Record<Ruolo, [number, number]>;
+  /** Produzione (titolarità × fantamedia) → quotazione, per ruolo: per convertire tra ruoli diversi. */
+  prod: Record<Ruolo, [number, number]>;
+}
+
+export interface StatOpts {
+  inj?: number;
+  tit?: number | null;
+  S?: Pick<Settings, 'bonusSep' | 'rigOn' | 'mantraOn' | 'decayOn'>;
+  cal?: Calibrazione;
+}
+
+/** Valore atteso di un rigore calciato: 3 × realizzazione − 3 × errore (≈ 78% / 22%). */
+export const RIG_EV = 3 * 0.78 - 3 * 0.22;
+/** Bonus di partenza per ruolo FantaMaster (= FB − MB). */
+const BB: Record<Ruolo, number> = { P: -1.1, D: 0, C: 0.2, A: 0.5 };
+
+export const mantra1 = (rm?: string) => (rm ?? '').split(';')[0].trim();
+
+export function stat(p: Player, injOrOpts: number | StatOpts = 0, titOverride?: number | null): StatResult {
+  const o: StatOpts = typeof injOrOpts === 'number' ? { inj: injOrOpts, tit: titOverride } : injOrOpts;
+  const g = Math.max(1, p.g - (o.inj || 0));
   const L = 0.35;
-  let tit: number, num: number, numMv: number, den: number;
+  let tit: number, num: number, numMv: number, den: number, w = 0;
   if (p.ppv > 0) {
-    const w = (L * p.ppv * g) / 38;
+    w = (L * p.ppv * g) / 38;
     tit = (p.pv + w) / (g + L * g);
     num = p.pv * p.fm + w * p.pfm;
     numMv = p.pv * p.mv + w * p.pmv;
@@ -86,11 +133,103 @@ export function stat(p: Player, inj = 0, titOverride?: number | null): StatResul
     den = p.pv;
   }
   tit = Math.min(1, tit);
-  if (titOverride != null) tit = Math.max(0, Math.min(1, titOverride));
-  const fmb = (num + 4 * FB[p.ruolo]) / (den + 4);
-  const mvb = (numMv + 4 * MB[p.ruolo]) / (den + 4);
+  if (o.tit != null) tit = Math.max(0, Math.min(1, o.tit));
+  const S = o.S;
+  let fmb: number, mvb: number, bonus: number, rig = 0, rigShare = 0;
+  if (!S?.bonusSep) {
+    // metodo del prototipo (con eventuale decadimento della stagione precedente)
+    const wf = S?.decayOn ? w * Math.max(0, 38 - p.g) / 38 : w;
+    const n2 = p.pv * p.fm + wf * p.pfm;
+    const m2 = p.pv * p.mv + wf * p.pmv;
+    const d2 = p.pv + (p.ppv > 0 ? wf : 0);
+    fmb = S?.decayOn ? (n2 + 4 * FB[p.ruolo]) / (d2 + 4) : (num + 4 * FB[p.ruolo]) / (den + 4);
+    mvb = S?.decayOn ? (m2 + 4 * MB[p.ruolo]) / (d2 + 4) : (numMv + 4 * MB[p.ruolo]) / (den + 4);
+    bonus = fmb - mvb;
+  } else {
+    const wf = p.ppv > 0 ? (S.decayOn ? w * Math.max(0, 38 - p.g) / 38 : w) : 0;
+    mvb = (p.pv * p.mv + wf * p.pmv + 4 * MB[p.ruolo]) / (p.pv + wf + 4);
+    // bonus a parte: la stagione precedente pesa la metà (i bonus dipendono dal ruolo in campo)
+    const wb = wf / 2;
+    const rigCur = S.rigOn && p.pv ? (3 * (p.rpiu ?? 0) - 3 * (p.rmeno ?? 0)) / p.pv : 0;
+    const rigPrev = S.rigOn && p.ppv ? (3 * (p.prpiu ?? 0) - 3 * (p.prmeno ?? 0)) / p.ppv : 0;
+    const bCur = p.pv ? p.fm - p.mv - rigCur : 0;
+    const bPrev = p.ppv ? p.pfm - p.pmv - rigPrev : 0;
+    const prior = S.mantraOn && o.cal && p.rm ? o.cal.bonusMantra[mantra1(p.rm)] ?? BB[p.ruolo] : BB[p.ruolo];
+    bonus = (p.pv * bCur + wb * bPrev + 4 * prior) / (p.pv + wb + 4);
+    if (S.rigOn && o.cal && (p.rc ?? 0) > 0) {
+      // quota dei rigori della squadra (con shrink: servono più rigori per esserne certi)
+      rigShare = (p.rc ?? 0) / ((o.cal.rigTeam[p.squadra] ?? p.rc ?? 0) + 2);
+      rig = rigShare * o.cal.rigRate * RIG_EV;
+    }
+    fmb = mvb + bonus + rig;
+  }
   const [a, b] = FA[p.ruolo];
-  return { tit, fmb, mvb, qs: a * tit * Math.max(0, fmb - b) };
+  return { tit, fmb, mvb, bonus, rig, rigShare, qs: a * tit * Math.max(0, fmb - b) };
+}
+
+// ---------------------------------------------------------------------------
+// Calibrazione sui dati (FVM, ruoli, bonus Mantra, rigori)
+// ---------------------------------------------------------------------------
+
+function ols(x: number[], y: number[]): [number, number] {
+  const n = x.length;
+  if (n < 3) return [0, 0];
+  const mx = x.reduce((a, b) => a + b, 0) / n;
+  const my = y.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0;
+  for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; }
+  const b = sxx ? sxy / sxx : 0;
+  return [my - b * mx, b];
+}
+
+export function calibra(players: Player[]): Calibrazione {
+  // bonus per ruolo Mantra (rigori esclusi), stagioni in corso e precedente
+  const acc: Record<string, [number, number]> = {};
+  let rcTot = 0;
+  const rigTeam: Record<string, number> = {};
+  const gTeam: Record<string, number> = {};
+  for (const p of players) {
+    const k = mantra1(p.rm);
+    if (k) {
+      const a = (acc[k] ??= [0, 0]);
+      if (p.pv) { a[0] += p.pv * (p.fm - p.mv) - 3 * (p.rpiu ?? 0) + 3 * (p.rmeno ?? 0); a[1] += p.pv; }
+      if (p.ppv) { a[0] += p.ppv * (p.pfm - p.pmv) - 3 * (p.prpiu ?? 0) + 3 * (p.prmeno ?? 0); a[1] += p.ppv; }
+    }
+    if (p.rc) { rigTeam[p.squadra] = (rigTeam[p.squadra] ?? 0) + p.rc; rcTot += p.rc; }
+    gTeam[p.squadra] = Math.max(gTeam[p.squadra] ?? 0, p.g);
+  }
+  const bonusMantra = Object.fromEntries(Object.entries(acc).filter(([, [, n]]) => n >= 30).map(([k, [s, n]]) => [k, s / n]));
+  const teamGames = Object.values(gTeam).reduce((a, b) => a + b, 0);
+  // stagione in corso con un "prior" di 60 partite di squadra al tasso medio storico (≈0,13)
+  const rigRate = (rcTot + 0.13 * 60) / (teamGames + 60);
+  // FVM e produzione → quotazione, per ruolo, sui giocatori con lo stesso ruolo nelle due fonti
+  const fvm = {} as Record<Ruolo, [number, number]>;
+  const prod = {} as Record<Ruolo, [number, number]>;
+  for (const r of ['P', 'D', 'C', 'A'] as Ruolo[]) {
+    const same = players.filter((p) => p.ruolo === r && p.rFc === r && (p.fvm ?? 0) > 0 && p.q > 0 && p.nomeCompleto);
+    fvm[r] = ols(same.map((p) => Math.sqrt(p.fvm!)), same.map((p) => p.q));
+    const withProd = players.filter((p) => p.ruolo === r && p.q > 0 && p.nomeCompleto && (p.pv > 0 || p.ppv > 0));
+    prod[r] = ols(withProd.map((p) => { const s = stat(p); return s.tit * s.fmb; }), withProd.map((p) => p.q));
+  }
+  return { bonusMantra, rigRate, rigTeam, fvm, prod };
+}
+
+/**
+ * Quotazione da FVM nel ruolo FantaMaster. Se Fantacalcio.it lo classifica in un altro ruolo,
+ * il suo FVM vale "come quel ruolo": si converte passando dalla produzione attesa
+ * (stesso rendimento, scala del ruolo FantaMaster).
+ */
+export function qDaFvm(p: Player, cal: Calibrazione, produzione: number): number | null {
+  if (!p.fvm || p.fvm <= 0) return null;
+  const R = (['P', 'D', 'C', 'A'] as const).includes(p.rFc as Ruolo) ? (p.rFc as Ruolo) : p.ruolo;
+  const [a, b] = cal.fvm[R];
+  if (!b) return null;
+  let q = a + b * Math.sqrt(p.fvm);
+  if (R !== p.ruolo) {
+    const h = (r: Ruolo) => cal.prod[r][0] + cal.prod[r][1] * produzione;
+    q += h(p.ruolo) - h(R);
+  }
+  return Math.max(1, q);
 }
 
 // ---------------------------------------------------------------------------
@@ -121,6 +260,7 @@ export function replacement(players: Player[], owners: Owners, rp: number): Reco
 /** Effetto delle voci di mercato. */
 const MERCATO: Record<Mercato, { stay1: number; stayAll: number; al: number }> = {
   nessuna: { stay1: 1, stayAll: 1, al: 1 },
+  ceduto: { stay1: 0, stayAll: 1, al: 1 },
   estero: { stay1: 0.75, stayAll: 1, al: 1 },
   trattativa: { stay1: 0.4, stayAll: 1, al: 1 },
   serieA: { stay1: 1, stayAll: 1, al: 0.5 },
@@ -130,6 +270,7 @@ const MERCATO: Record<Mercato, { stay1: number; stayAll: number; al: number }> =
 export interface Ctx {
   S: Settings;
   R: Record<Ruolo, number>;
+  cal?: Calibrazione;
 }
 
 export interface Breakdown {
@@ -146,6 +287,10 @@ export interface Breakdown {
   pExit: number;
   /** Rendimento atteso nella stagione in corso (in quotazione). */
   perf0: number;
+  /** Quotazione usata: Fantacalcio-Online, da FVM (convertita nel ruolo FantaMaster) e mix. */
+  qFco: number;
+  qFvm: number | null;
+  qMix: number;
   /** Bonus modificatore difesa per stagione (scala quotazione), 0 se non P/D o disattivato. */
   bonusMod: number;
   /** Parte del valore dovuta al modificatore difesa. */
@@ -154,13 +299,20 @@ export interface Breakdown {
   stat: StatResult;
 }
 
-export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S, R }: Ctx): Breakdown {
+export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S, R, cal }: Ctx): Breakdown {
   const a = p.eta ?? 24;
   const shift = p.ruolo === 'P' ? S.gkShift : 0;
   const mm = (x: number) => m(x - shift);
-  const st0 = stat(p, adj?.inj, adj?.tit);
+  const st0 = stat(p, { inj: adj?.inj, tit: adj?.tit, S, cal });
   const mk = MERCATO[adj?.mercato ?? 'nessuna'];
-  const q = p.q * (1 + (adj?.k ?? 0));
+  const qFvm = S.wF > 0 && cal ? qDaFvm(p, cal, st0.tit * st0.fmb) : null;
+  const qMix = qFvm != null && p.nomeCompleto ? (1 - S.wF) * p.q + S.wF * qFvm : qFvm ?? p.q;
+  const q = qMix * (1 + (adj?.k ?? 0));
+  if (adj?.mercato === 'ceduto') {
+    // ha lasciato la Serie A: il proprietario incassa la quotazione FantaMaster piena
+    const v = S.c * p.qf;
+    return { value: v, perf: 0, exit: v, residual: 0, floor: 0.5 * S.c * p.qf, pExit: 1, perf0: 0, qFco: p.q, qFvm, qMix, bonusMod: 0, modPart: 0, eta: a, stat: st0 };
+  }
   const alBase = S.al * mk.al;
   // Modificatore difesa: portiere titolare conta sempre, difensori solo i 3 migliori (quota 0.75)
   const quota = p.ruolo === 'P' ? 1 : p.ruolo === 'D' ? 0.75 : 0;
@@ -201,6 +353,9 @@ export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S,
     floor,
     pExit: 1 - alive,
     perf0,
+    qFco: p.q,
+    qFvm,
+    qMix,
     bonusMod,
     modPart,
     eta: a,
@@ -217,6 +372,7 @@ export function value(p: Player, d: number, adj: PlayerAdj | undefined, ctx: Ctx
 // ---------------------------------------------------------------------------
 
 export interface Universe {
+  cal: Calibrazione;
   players: Player[];
   byName: Map<string, Player>;
   owners: Owners;
@@ -233,7 +389,15 @@ export function makeUniverse(players: Player[], owners: Owners, adj: Record<stri
     adj,
     S,
     R: replacement(players, owners, S.rp),
+    cal: calibraCached(players),
   };
+}
+
+const calCache = new WeakMap<Player[], Calibrazione>();
+function calibraCached(players: Player[]): Calibrazione {
+  let c = calCache.get(players);
+  if (!c) calCache.set(players, (c = calibra(players)));
+  return c;
 }
 
 const pickCache = new WeakMap<Universe, Map<number, number[]>>();

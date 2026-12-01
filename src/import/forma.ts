@@ -6,7 +6,7 @@ import { matchStatRows } from './stats';
 export type VotiGiornate = Record<number, Record<string, number>>;
 
 export function attachVoti(rows: VotoRow[], players: Player[]): { voti: Record<string, number>; orfani: VotoRow[] } {
-  const asStat: StatRow[] = rows.map((r) => ({ id: '', nome: r.nome, squadra: r.squadra, r: '', pv: 1, mv: r.voto, fm: r.fv, gf: 0, ass: 0 }));
+  const asStat: StatRow[] = rows.map((r) => ({ id: '', nome: r.nome, squadra: r.squadra, r: '', rm: '', pv: 1, mv: r.voto, fm: r.fv, gf: 0, ass: 0, rc: 0, rpiu: 0, rmeno: 0 }));
   const m = matchStatRows(asStat, players);
   const voti: Record<string, number> = {};
   const used = new Set<StatRow>();
