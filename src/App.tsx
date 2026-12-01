@@ -5,6 +5,7 @@ import { Taratura } from './pages/Taratura';
 import { Rose } from './pages/Rose';
 import { Svincolati } from './pages/Svincolati';
 import { Dati } from './pages/Dati';
+import { Proiezione } from './pages/Proiezione';
 import { staleSources, useApp, useDerived, adoptPublishedData } from './store';
 import { BASE_DATE } from './data/base';
 
@@ -14,6 +15,7 @@ const PAGES = [
   ['taratura', 'Taratura', Taratura],
   ['rose', 'Rose', Rose],
   ['svincolati', 'Svincolati', Svincolati],
+  ['proiezione', 'Proiezione', Proiezione],
   ['dati', 'Dati e regole', Dati],
 ] as const;
 

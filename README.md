@@ -12,6 +12,7 @@ Gira tutta nel browser, senza server: pesi, correzioni e rose restano salvati ne
 - **Taratura**: i 6 scambi storici con il giudizio del modello, che si aggiorna muovendo i pesi.
 - **Rose**: classifica delle rose per valore e dettaglio giocatore per giocatore.
 - **Svincolati**: classifica per valore; i primi 20 corrispondono al valore delle pick 1–20.
+- **Proiezione**: simula le giornate rimanenti (Web Worker) con titolarità, modulo migliore tra quelli ammessi e modificatore difesa; punti attesi con intervallo 10°–90°, % vittoria, top 3, ultimo posto, bonus difesa, moduli più usati; confronto tra media fantapunti reale e simulata. Nello **Scambio**, "Calcola effetto sulla classifica" rilancia la proiezione con le rose dopo lo scambio.
 - **Dati e regole**: classifica (modificabile), calendario, regole di punteggio (modificatore difesa, soglie gol, punti, moduli), scambi di taratura, "Salva come default della lega".
 - **Rose**: oltre ai valori, aggiungi giocatori (draft/asta), svincola, metti fuori rosa (max 3), sposta, annulla.
 - **Scambio → Applica scambio alle rose** sposta i giocatori (con conferma e annulla); pick e crediti finiscono nel registro. "Aggiungi alla taratura" salva lo scambio con il giudizio della lega.
@@ -67,6 +68,7 @@ Procedura per pubblicare dati nuovi:
 | `src/model/model.test.ts` | Test: scambi storici uguali al prototipo, Martinez L, proprietà del modello |
 | `src/data/base.ts` | Lettura dei CSV/JSON in `dati/`, i dati inclusi nell'app |
 | `src/import/` | Lettura dei file (Excel, PDF) e abbinamento dei nomi, con i test sui file in `dati/fonti/` |
+| `src/sim/` | Simulazione della classifica (porting di `riferimento/simulazione_classifica.py`) e test con seed fisso |
 | `src/store.ts` | Stato dell'app e salvataggio nel browser (`localStorage`) |
 | `src/pages/` | Le pagine |
 | `public/dati/` | Dati pubblicati e condivisi con la lega (inclusi nell'app a ogni pubblicazione) |

@@ -151,3 +151,11 @@ table.compact th, table.compact td { padding: 6px 6px; }
 .applybar select { width: auto; min-height: 40px; padding: 6px 10px; }
 table.edit input { min-height: 34px; padding: 4px 6px; width: 72px; text-align: right; font-size: 14px; }
 code { font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+table.proj td { vertical-align: middle; }
+.rangecol { min-width: 200px; }
+.range { position: relative; height: 18px; background: var(--line); border-radius: 9px; }
+.range .bar { position: absolute; top: 3px; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--field) 55%, transparent); }
+.range .dot { position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--acc); border: 2px solid var(--card); }
+.range .now { position: absolute; top: -3px; width: 2px; height: 24px; margin-left: -1px; background: var(--mute); }
+.effect { margin-top: 16px; }
+.effect table td, .effect table th { padding: 6px; }

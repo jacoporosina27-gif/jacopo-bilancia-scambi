@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { applyTrade, setState, undoRose, useApp, useDerived } from '../store';
 import type { TradeStorico } from '../data/base';
+import { buildSimInput } from '../sim/input';
+import { runSim } from '../sim/useSim';
+import type { SimTeamResult } from '../sim/simula';
+import { pct } from '../ui/format';
 import { breakdown, itemValue, sideValue, verdict, type Universe } from '../model/model';
 import type { Item, Side } from '../model/types';
 import { PlayerEditor, adjTags } from '../ui/PlayerEditor';
@@ -52,6 +56,7 @@ export function Valutatore() {
           <SideCard k="B" side={trade.B} u={u} teams={rose.teams} otherTeam={trade.A.team} />
         </div>
         <div className="wrap">
+          <EffettoClassifica />
           <p className="hint">Ogni elemento è valutato con lo sconto della squadra che lo riceve. Scarto sotto l'8% = equilibrato, sotto il 20% = leggermente a favore.</p>
         </div>
       </section>
@@ -217,6 +222,61 @@ function ApplyBar() {
         </>
       )}
       {msg && <span className="amsg" role="status">{msg}</span>}
+    </div>
+  );
+}
+
+/** Rilancia la proiezione con le rose dopo lo scambio e confronta punti attesi e probabilità di vittoria. */
+function EffettoClassifica() {
+  const { trade, adj, regole } = useApp();
+  const { players, rose, classifica, calendario } = useDerived();
+  const [res, setRes] = useState<{ key: string; before: SimTeamResult[]; after: SimTeamResult[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const ga = trade.A.items.filter((i) => i.t === 'g');
+  const gb = trade.B.items.filter((i) => i.t === 'g');
+  const key = JSON.stringify([trade, adj, regole, rose]);
+  if (!ga.length && !gb.length) return null;
+  const run = async () => {
+    setBusy(true);
+    const after = { ...rose, owners: { ...rose.owners } };
+    for (const i of ga) after.owners[i.n] = trade.B.team;
+    for (const i of gb) after.owners[i.n] = trade.A.team;
+    const base = { players, adj, classifica, calendario, regole, run: 2000, seed: 7 };
+    const [b, a] = await runSim([buildSimInput({ ...base, rose }), buildSimInput({ ...base, rose: after })]);
+    setRes({ key, before: b, after: a });
+    setBusy(false);
+  };
+  const fresh = res && res.key === key;
+  return (
+    <div className="card effect">
+      <b>Effetto sulla classifica di questa stagione</b>
+      <p className="hint">Rilancia la proiezione (2.000 simulazioni) con le rose dopo lo scambio. Pick e crediti non contano qui: valgono per le stagioni future.</p>
+      <button className="pri" onClick={run} disabled={busy}>{busy ? 'Simulazione in corso…' : fresh ? 'Ricalcola' : 'Calcola effetto sulla classifica'}</button>
+      {res && (
+        <div className="scroll" style={{ opacity: fresh ? 1 : 0.5 }}>
+          <table className="compact">
+            <thead><tr><th>Squadra</th><th className="num">Punti attesi</th><th className="num">Vittoria</th><th className="num">Top 3</th><th className="num">Media a giornata</th></tr></thead>
+            <tbody>
+              {[trade.A.team, trade.B.team].map((t) => {
+                const b = res.before.find((x) => x.nome === t);
+                const a = res.after.find((x) => x.nome === t);
+                if (!a || !b) return null;
+                const d = a.punti - b.punti;
+                return (
+                  <tr key={t}>
+                    <td><b>{t}</b></td>
+                    <td className="num">{b.punti.toFixed(1)} → <b>{a.punti.toFixed(1)}</b> <span className={d > 0.3 ? 'ok' : d < -0.3 ? 'no' : ''}>({d > 0 ? '+' : ''}{d.toFixed(1)})</span></td>
+                    <td className="num">{pct(b.vittoria)} → <b>{pct(a.vittoria)}</b></td>
+                    <td className="num">{pct(b.top3)} → <b>{pct(a.top3)}</b></td>
+                    <td className="num">{b.media.toFixed(1)} → <b>{a.media.toFixed(1)}</b></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!fresh && <p className="s">Lo scambio è cambiato: ricalcola.</p>}
+        </div>
+      )}
     </div>
   );
 }
