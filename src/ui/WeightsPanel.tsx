@@ -2,7 +2,7 @@ import { leagueDefaults, setSettings, setState, useApp, useDerived } from '../st
 import { REL_DEFAULT } from '../model/model';
 import type { Settings } from '../model/types';
 
-type BoolKey = 'modOn' | 'bonusSep' | 'rigOn' | 'mantraOn' | 'decayOn';
+type BoolKey = 'modOn' | 'bonusSep' | 'rigOn' | 'mantraOn' | 'decayOn' | 'formaAuto';
 type NumKey = Exclude<keyof Settings, 'rel' | BoolKey>;
 const FLAGS: [BoolKey, string][] = [
   ['modOn', 'Modificatore difesa nel valore di portieri e difensori'],
@@ -10,8 +10,12 @@ const FLAGS: [BoolKey, string][] = [
   ['rigOn', 'Rigoristi: rigori tolti dai bonus e sostituiti dal valore atteso dei rigori futuri'],
   ['mantraOn', 'Bonus di partenza per ruolo Mantra (ali, trequartisti, punte, mediani…)'],
   ['decayOn', 'La stagione scorsa pesa sempre meno man mano che si gioca'],
+  ['formaAuto', 'Senza voti di giornata, forma = fantamedia di quest’anno rispetto alla scorsa'],
 ];
 const SLIDERS: [NumKey, string, number, number, number, string?][] = [
+  ['wF', 'Peso dell’FVM Fantacalcio.it nella quotazione', 0, 1, 0.1, '0 = solo Fantacalcio-Online, 1 = solo FVM (pesato nel ruolo FantaMaster)'],
+  ['formaPeso', 'Peso della forma attuale', 0, 4, 0.25, 'moltiplica la forma (ultime giornate, o stagione in corso vs scorsa)'],
+  ['formaMax', 'Effetto massimo della forma sulla stagione in corso', 0.05, 0.5, 0.05, 'es. 0,3 = fino a ±30% del rendimento di quest’anno'],
   ['N', 'Stagioni considerate', 2, 6, 1],
   ['w0', 'Quota di stagione ancora da giocare', 0.2, 1, 0.05, '(38 − giornate giocate) / 38'],
   ['dA', 'Sconto squadra A', 0.5, 1, 0.05],
@@ -23,7 +27,6 @@ const SLIDERS: [NumKey, string, number, number, number, string?][] = [
   ['dq', 'Qualità del draft rispetto agli svincolati di oggi', 0.5, 1.5, 0.05],
   ['gkShift', 'Portieri: curva età spostata di (anni)', 0, 3, 1, 'i portieri calano più tardi; 0 = come gli altri'],
   ['KM', 'Modificatore difesa: punti per +1 di media voto', 0, 30, 1, 'bonus = KM × titolarità × (media voto stimata − 6), ×0,75 per i difensori'],
-  ['wF', 'Peso dell’FVM Fantacalcio.it nella quotazione', 0, 1, 0.1, '0 = solo Fantacalcio-Online, 1 = solo FVM (convertito nel ruolo FantaMaster)'],
 ];
 
 export function WeightsPanel({ compact = false }: { compact?: boolean }) {

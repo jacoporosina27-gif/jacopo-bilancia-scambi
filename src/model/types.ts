@@ -67,7 +67,7 @@ export interface PlayerAdj {
   /** Titolarità forzata (0..1); null/undefined = stimata. */
   tit?: number | null;
   mercato?: Mercato;
-  /** Forma recente, da -0.15 a +0.15, solo sulla stagione in corso. */
+  /** Forma impostata a mano (effetto finale sulla stagione in corso, prevale su quella calcolata). */
   forma?: number;
 }
 
@@ -99,6 +99,12 @@ export interface Settings {
   mantraOn: boolean;
   /** La stagione precedente pesa sempre meno man mano che si gioca. */
   decayOn: boolean;
+  /** Moltiplicatore della forma (voti delle ultime giornate, o stagione in corso vs scorsa). */
+  formaPeso: number;
+  /** Effetto massimo della forma sulla stagione in corso (es. 0.3 = ±30%). */
+  formaMax: number;
+  /** Senza voti di giornata: forma dalla stagione in corso rispetto alla scorsa. */
+  formaAuto: boolean;
 }
 
 export type Item =

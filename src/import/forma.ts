@@ -20,8 +20,8 @@ export function attachVoti(rows: VotoRow[], players: Player[]): { voti: Record<s
 export const FORMA_MAX = 0.15;
 
 /**
- * Forma: fantamedia delle ultime 5 giornate importate (in cui ha preso voto, almeno 3)
- * rispetto alla fantamedia stagionale; effetto limitato a ±15%.
+ * Forma grezza: fantamedia delle ultime 5 giornate importate (in cui ha preso voto, almeno 3)
+ * rispetto alla fantamedia stagionale (es. 0.12 = +12%). Peso e limite si applicano nel modello.
  */
 export function formaGiocatori(voti: VotiGiornate, players: Player[]): Record<string, number> {
   const giornate = Object.keys(voti).map(Number).sort((a, b) => b - a).slice(0, 5);
@@ -34,7 +34,7 @@ export function formaGiocatori(voti: VotiGiornate, players: Player[]): Record<st
     const stag = p.fm > 0 ? p.fm : all.reduce((a, b) => a + b, 0) / all.length;
     if (!stag) continue;
     const last5 = v.reduce((a, b) => a + b, 0) / v.length;
-    const f = Math.max(-FORMA_MAX, Math.min(FORMA_MAX, last5 / stag - 1));
+    const f = last5 / stag - 1;
     if (Math.abs(f) >= 0.005) out[p.nome] = Math.round(f * 1000) / 1000;
   }
   return out;

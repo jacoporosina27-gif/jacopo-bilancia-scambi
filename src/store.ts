@@ -157,10 +157,8 @@ export function useDerived(): Derived {
   return useMemo(() => {
     const rose = s.data.rose ?? BASE_ROSE;
     const dates = Object.values(s.data.dates).filter(Boolean) as string[];
+    // forma dai voti di giornata (grezza): peso e limite si applicano nel modello; quella manuale prevale
     const forma = formaGiocatori(s.data.voti, built.players);
-    // la forma manuale (se impostata) prevale su quella calcolata
-    const adj = { ...s.adj };
-    for (const [n, f] of Object.entries(forma)) if (adj[n]?.forma == null) adj[n] = { ...adj[n], forma: f };
     return {
       forma,
       classifica: s.data.classifica ?? BASE_CLASSIFICA,
@@ -171,7 +169,7 @@ export function useDerived(): Derived {
       rose,
       updatedAt: [BASE_DATE, ...dates].sort().at(-1)!,
       squadre: squadreDi(built.players),
-      u: makeUniverse(built.players, rose.owners, adj, s.settings),
+      u: makeUniverse(built.players, rose.owners, s.adj, s.settings, forma),
     };
   }, [built, s.data, s.adj, s.settings, s.taratura]);
 }

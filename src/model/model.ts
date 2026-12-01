@@ -17,16 +17,19 @@ export function defaultSettings(squadreSerieA: string[]): Settings {
     gkShift: 0,
     modOn: true,
     KM: 15,
-    wF: 0.5,
+    wF: 0.7,
     bonusSep: true,
     rigOn: true,
     mantraOn: true,
     decayOn: true,
+    formaPeso: 2,
+    formaMax: 0.3,
+    formaAuto: true,
   };
 }
 
 /** Impostazioni del prototipo (per i test di parità): niente modificatore né correzioni nuove. */
-export const LEGACY: Partial<Settings> = { modOn: false, wF: 0, bonusSep: false, rigOn: false, mantraOn: false, decayOn: false };
+export const LEGACY: Partial<Settings> = { modOn: false, wF: 0, bonusSep: false, rigOn: false, mantraOn: false, decayOn: false, formaPeso: 1, formaMax: 0.15, formaAuto: false };
 
 export function legacySettings(squadre: string[]): Settings {
   return { ...defaultSettings(squadre), ...LEGACY };
@@ -97,8 +100,37 @@ export interface Calibrazione {
   rigTeam: Record<string, number>;
   /** FVM → quotazione: q ≈ a + b·√FVM, per ruolo (stesso ruolo nelle due fonti). */
   fvm: Record<Ruolo, [number, number]>;
-  /** Produzione (titolarità × fantamedia) → quotazione, per ruolo: per convertire tra ruoli diversi. */
+  /** Produzione (titolarità × fantamedia) → quotazione, per ruolo (informativo). */
   prod: Record<Ruolo, [number, number]>;
+  /** Distribuzioni ordinate per i ruoli diversi tra le fonti (confronto per posizione nel ruolo). */
+  dist: {
+    /** per ruolo Fantacalcio.it: FVM e produzione dei giocatori classificati in quel ruolo */
+    fvmR: Record<Ruolo, number[]>;
+    prodR: Record<Ruolo, number[]>;
+    /** per ruolo FantaMaster: produzione e quotazione */
+    prodFM: Record<Ruolo, number[]>;
+    qFM: Record<Ruolo, number[]>;
+  };
+}
+
+/** Posizione (0..1) di x in un array ordinato, con interpolazione. */
+export function cdf(sorted: number[], x: number): number {
+  const n = sorted.length;
+  if (n < 2) return 0.5;
+  if (x <= sorted[0]) return 0;
+  if (x >= sorted[n - 1]) return 1;
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (sorted[m] <= x) lo = m; else hi = m; }
+  const f = sorted[hi] === sorted[lo] ? 0 : (x - sorted[lo]) / (sorted[hi] - sorted[lo]);
+  return (lo + f) / (n - 1);
+}
+
+export function quantile(sorted: number[], u: number): number {
+  const n = sorted.length;
+  if (!n) return 0;
+  const i = Math.max(0, Math.min(1, u)) * (n - 1);
+  const lo = Math.floor(i);
+  return sorted[lo] + (sorted[Math.min(lo + 1, n - 1)] - sorted[lo]) * (i - lo);
 }
 
 export interface StatOpts {
@@ -205,31 +237,44 @@ export function calibra(players: Player[]): Calibrazione {
   // FVM e produzione → quotazione, per ruolo, sui giocatori con lo stesso ruolo nelle due fonti
   const fvm = {} as Record<Ruolo, [number, number]>;
   const prod = {} as Record<Ruolo, [number, number]>;
+  const dist = { fvmR: {}, prodR: {}, prodFM: {}, qFM: {} } as Calibrazione['dist'];
+  const pr = (p: Player) => { const s = stat(p); return s.tit * s.fmb; };
+  const conStat = (p: Player) => p.pv > 0 || p.ppv > 0;
+  const asc = (a: number, b: number) => a - b;
   for (const r of ['P', 'D', 'C', 'A'] as Ruolo[]) {
+    const inR = players.filter((p) => p.rFc === r && (p.fvm ?? 0) > 0 && conStat(p));
+    dist.fvmR[r] = inR.map((p) => p.fvm!).sort(asc);
+    dist.prodR[r] = inR.map(pr).sort(asc);
+    const inFM = players.filter((p) => p.ruolo === r && p.q > 0 && p.nomeCompleto && conStat(p));
+    dist.prodFM[r] = inFM.map(pr).sort(asc);
+    dist.qFM[r] = inFM.map((p) => p.q).sort(asc);
     const same = players.filter((p) => p.ruolo === r && p.rFc === r && (p.fvm ?? 0) > 0 && p.q > 0 && p.nomeCompleto);
     fvm[r] = ols(same.map((p) => Math.sqrt(p.fvm!)), same.map((p) => p.q));
     const withProd = players.filter((p) => p.ruolo === r && p.q > 0 && p.nomeCompleto && (p.pv > 0 || p.ppv > 0));
     prod[r] = ols(withProd.map((p) => { const s = stat(p); return s.tit * s.fmb; }), withProd.map((p) => p.q));
   }
-  return { bonusMantra, rigRate, rigTeam, fvm, prod };
+  return { bonusMantra, rigRate, rigTeam, fvm, prod, dist };
 }
 
 /**
- * Quotazione da FVM nel ruolo FantaMaster. Se Fantacalcio.it lo classifica in un altro ruolo,
- * il suo FVM vale "come quel ruolo": si converte passando dalla produzione attesa
- * (stesso rendimento, scala del ruolo FantaMaster).
+ * Quotazione da FVM nel ruolo FantaMaster.
+ * - Stesso ruolo nelle due fonti: q ≈ a + b·√FVM (regressione per ruolo).
+ * - Ruolo diverso: l'FVM dice quanto rende rispetto ai giocatori del suo ruolo Fantacalcio.it;
+ *   quel rendimento viene poi confrontato con i giocatori del ruolo FantaMaster e prende la quotazione
+ *   della stessa posizione. Un "simil Soulé" (attaccante per Fantacalcio.it, centrocampista per
+ *   FantaMaster) rende come un buon attaccante, quindi è tra i migliori centrocampisti: vale di più.
  */
-export function qDaFvm(p: Player, cal: Calibrazione, produzione: number): number | null {
+export function qDaFvm(p: Player, cal: Calibrazione): number | null {
   if (!p.fvm || p.fvm <= 0) return null;
   const R = (['P', 'D', 'C', 'A'] as const).includes(p.rFc as Ruolo) ? (p.rFc as Ruolo) : p.ruolo;
-  const [a, b] = cal.fvm[R];
-  if (!b) return null;
-  let q = a + b * Math.sqrt(p.fvm);
-  if (R !== p.ruolo) {
-    const h = (r: Ruolo) => cal.prod[r][0] + cal.prod[r][1] * produzione;
-    q += h(p.ruolo) - h(R);
+  if (R === p.ruolo) {
+    const [a, b] = cal.fvm[R];
+    return b ? Math.max(1, a + b * Math.sqrt(p.fvm)) : null;
   }
-  return Math.max(1, q);
+  const d = cal.dist;
+  if (d.fvmR[R].length < 10 || d.prodFM[p.ruolo].length < 10) return null;
+  const produzione = quantile(d.prodR[R], cdf(d.fvmR[R], p.fvm));
+  return Math.max(1, quantile(d.qFM[p.ruolo], cdf(d.prodFM[p.ruolo], produzione)));
 }
 
 // ---------------------------------------------------------------------------
@@ -271,6 +316,26 @@ export interface Ctx {
   S: Settings;
   R: Record<Ruolo, number>;
   cal?: Calibrazione;
+  /** Forma dai voti delle ultime giornate importate (rapporto grezzo, es. 0.12 = +12%). */
+  formaVoti?: Record<string, number>;
+}
+
+export type FonteForma = 'manuale' | 'voti' | 'stagione' | null;
+
+/** Forma: manuale (prevale) → voti delle ultime giornate → stagione in corso vs scorsa. */
+export function formaDi(p: Player, adj: PlayerAdj | undefined, S: Settings, formaVoti?: Record<string, number>): { forma: number; fonte: FonteForma; grezza: number } {
+  if (adj?.forma != null && adj.forma !== 0) return { forma: adj.forma, fonte: 'manuale', grezza: adj.forma };
+  let raw: number | null = formaVoti?.[p.nome] ?? null;
+  let fonte: FonteForma = raw != null ? 'voti' : null;
+  if (raw == null && S.formaAuto && p.pv >= 4 && p.fm > 0) {
+    // fantamedia di quest'anno rispetto alla scorsa (o alla media del ruolo), pesata sulle partite giocate
+    const rif = p.ppv >= 10 && p.pfm > 0 ? p.pfm : FB[p.ruolo];
+    raw = (p.fm / rif - 1) * (p.pv / (p.pv + 6));
+    fonte = 'stagione';
+  }
+  if (raw == null) return { forma: 0, fonte: null, grezza: 0 };
+  const f = Math.max(-S.formaMax, Math.min(S.formaMax, S.formaPeso * raw));
+  return { forma: f, fonte, grezza: raw };
 }
 
 export interface Breakdown {
@@ -287,6 +352,9 @@ export interface Breakdown {
   pExit: number;
   /** Rendimento atteso nella stagione in corso (in quotazione). */
   perf0: number;
+  /** Forma applicata alla stagione in corso e da dove viene. */
+  forma: number;
+  fonteForma: FonteForma;
   /** Quotazione usata: Fantacalcio-Online, da FVM (convertita nel ruolo FantaMaster) e mix. */
   qFco: number;
   qFvm: number | null;
@@ -299,19 +367,20 @@ export interface Breakdown {
   stat: StatResult;
 }
 
-export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S, R, cal }: Ctx): Breakdown {
+export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S, R, cal, formaVoti }: Ctx): Breakdown {
   const a = p.eta ?? 24;
   const shift = p.ruolo === 'P' ? S.gkShift : 0;
   const mm = (x: number) => m(x - shift);
   const st0 = stat(p, { inj: adj?.inj, tit: adj?.tit, S, cal });
   const mk = MERCATO[adj?.mercato ?? 'nessuna'];
-  const qFvm = S.wF > 0 && cal ? qDaFvm(p, cal, st0.tit * st0.fmb) : null;
+  const fo = formaDi(p, adj, S, formaVoti);
+  const qFvm = S.wF > 0 && cal ? qDaFvm(p, cal) : null;
   const qMix = qFvm != null && p.nomeCompleto ? (1 - S.wF) * p.q + S.wF * qFvm : qFvm ?? p.q;
   const q = qMix * (1 + (adj?.k ?? 0));
   if (adj?.mercato === 'ceduto') {
     // ha lasciato la Serie A: il proprietario incassa la quotazione FantaMaster piena
     const v = S.c * p.qf;
-    return { value: v, perf: 0, exit: v, residual: 0, floor: 0.5 * S.c * p.qf, pExit: 1, perf0: 0, qFco: p.q, qFvm, qMix, bonusMod: 0, modPart: 0, eta: a, stat: st0 };
+    return { value: v, perf: 0, exit: v, residual: 0, floor: 0.5 * S.c * p.qf, pExit: 1, perf0: 0, forma: 0, fonteForma: null, qFco: p.q, qFvm, qMix, bonusMod: 0, modPart: 0, eta: a, stat: st0 };
   }
   const alBase = S.al * mk.al;
   // Modificatore difesa: portiere titolare conta sempre, difensori solo i 3 migliori (quota 0.75)
@@ -327,7 +396,7 @@ export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S,
     const al = t === 0 ? alBase : t === 1 ? alBase / 2 : 0;
     const ageF = mm(a + t) / mm(a);
     let perf = (q * (1 - al) + st0.qs * al) * ageF;
-    if (t === 0) perf *= 1 + (adj?.forma ?? 0);
+    if (t === 0) perf *= 1 + fo.forma;
     const withMod = perf + bonusMod * ageF;
     if (t === 0) perf0 = withMod;
     const gain = d ** t * w * alive;
@@ -353,6 +422,8 @@ export function breakdown(p: Player, d: number, adj: PlayerAdj | undefined, { S,
     floor,
     pExit: 1 - alive,
     perf0,
+    forma: fo.forma,
+    fonteForma: fo.fonte,
     qFco: p.q,
     qFvm,
     qMix,
@@ -373,6 +444,7 @@ export function value(p: Player, d: number, adj: PlayerAdj | undefined, ctx: Ctx
 
 export interface Universe {
   cal: Calibrazione;
+  formaVoti: Record<string, number>;
   players: Player[];
   byName: Map<string, Player>;
   owners: Owners;
@@ -381,7 +453,7 @@ export interface Universe {
   R: Record<Ruolo, number>;
 }
 
-export function makeUniverse(players: Player[], owners: Owners, adj: Record<string, PlayerAdj>, S: Settings): Universe {
+export function makeUniverse(players: Player[], owners: Owners, adj: Record<string, PlayerAdj>, S: Settings, formaVoti: Record<string, number> = {}): Universe {
   return {
     players,
     byName: new Map(players.map((p) => [p.nome, p])),
@@ -390,6 +462,7 @@ export function makeUniverse(players: Player[], owners: Owners, adj: Record<stri
     S,
     R: replacement(players, owners, S.rp),
     cal: calibraCached(players),
+    formaVoti,
   };
 }
 

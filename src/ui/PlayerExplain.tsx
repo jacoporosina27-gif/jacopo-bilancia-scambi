@@ -24,6 +24,7 @@ export function PlayerExplain({ p, b, S }: { p: Player; b: Breakdown; S: Setting
         {b.qFvm != null && <> · da FVM {p.fvm} {p.rFc && p.rFc !== p.ruolo ? <>(ruolo Fantacalcio.it {p.rFc}, convertito in {p.ruolo} FantaMaster)</> : null} → {b.qFvm.toFixed(1)}</>}
         {' '}· bonus a partita {b.stat.bonus.toFixed(2)}{p.rm ? ` (Mantra ${p.rm})` : ''}
         {b.stat.rig > 0 && <> · rigorista ({Math.round(b.stat.rigShare * 100)}% dei rigori, +{b.stat.rig.toFixed(2)} a partita)</>}
+        {b.forma !== 0 && <> · forma <b className={b.forma > 0 ? 'ok' : 'no'}>{b.forma > 0 ? '+' : ''}{Math.round(b.forma * 100)}%</b> su quest’anno ({b.fonteForma === 'manuale' ? 'a mano' : b.fonteForma === 'voti' ? 'ultime giornate' : 'fantamedia di quest’anno vs scorsa'})</>}
         {p.ceduto && <> · <b className="no">risulta tra i ceduti di Fantacalcio.it</b></>}
       </div>
       <ul className="parts">

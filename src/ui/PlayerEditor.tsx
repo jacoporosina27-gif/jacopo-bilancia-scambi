@@ -33,8 +33,8 @@ export function PlayerEditor({ p, adj }: { p: Player; adj: PlayerAdj | undefined
           </select>
         </div>
         <div>
-          <label htmlFor={id('fo')}>Forma recente (solo stagione in corso) <output>{signedPct(a.forma ?? 0)}</output></label>
-          <input id={id('fo')} type="range" min={-15} max={15} step={1} value={Math.round((a.forma ?? 0) * 100)}
+          <label htmlFor={id('fo')}>Forma a mano (0 = calcolata) <output>{signedPct(a.forma ?? 0)}</output></label>
+          <input id={id('fo')} type="range" min={-50} max={50} step={1} value={Math.round((a.forma ?? 0) * 100)}
             onChange={(e) => setAdj(p.nome, { forma: +e.target.value / 100 })} />
         </div>
         <div>

@@ -63,15 +63,15 @@ describe('FVM Fantacalcio.it nel ruolo FantaMaster', () => {
     expect(P('Zalewski')).toMatchObject({ ruolo: 'D', rFc: 'C' });
   });
   it('stesso ruolo: FVM più alto → quotazione più alta', () => {
-    const q = (n: string) => qDaFvm(P(n), u.cal, 6)!;
+    const q = (n: string) => qDaFvm(P(n), u.cal)!;
     expect(q('Malen')).toBeGreaterThan(q('Thuram'));
   });
-  it('ruolo diverso: l’FVM viene convertito (non è la stessa quotazione del ruolo Fantacalcio.it)', () => {
+  it('ruolo diverso: un “simil Soulé” (attaccante per Fantacalcio.it, centrocampista FantaMaster) vale di più come centrocampista', () => {
     const p = P('Soule');
-    const s = stat(p);
-    const conv = qDaFvm(p, u.cal, s.tit * s.fmb)!;
-    const comeA = qDaFvm({ ...p, ruolo: 'A' }, u.cal, s.tit * s.fmb)!;
-    expect(Math.abs(conv - comeA)).toBeGreaterThan(1);
+    const comeC = qDaFvm(p, u.cal)!;
+    const comeA = qDaFvm({ ...p, ruolo: 'A' }, u.cal)!; // se fosse attaccante anche per FantaMaster
+    expect(comeC).toBeGreaterThan(comeA);
+    expect(value(p, 0.8, {}, u)).toBeGreaterThan(value({ ...p, rFc: 'C', fvm: 0 }, 0.8, {}, U({ wF: 0 })) - 1);
   });
   it('wF = 0 → nessun effetto dell’FVM', () => {
     const p = P('Soule');
@@ -87,5 +87,24 @@ describe('FVM Fantacalcio.it nel ruolo FantaMaster', () => {
   it('ceduto all’estero (definitivo) vale la quotazione FantaMaster piena', () => {
     const p = P('Pinamonti');
     expect(value(p, 0.8, { mercato: 'ceduto' }, u)).toBe(u.S.c * p.qf);
+  });
+});
+
+describe('forma attuale', () => {
+  it('più peso alla forma: un giocatore in forma vale di più di prima', () => {
+    const p = P('Malen');
+    const conForma = U();
+    const senza = U({ formaAuto: false });
+    expect(breakdown(p, 0.8, {}, conForma).forma).toBeGreaterThan(0.1);
+    expect(value(p, 0.8, {}, conForma)).toBeGreaterThan(value(p, 0.8, {}, senza));
+  });
+  it('limite massimo rispettato e forma manuale prevalente', () => {
+    const u = U({ formaPeso: 10, formaMax: 0.3 });
+    for (const n of ['Malen', 'Zaccagni', 'Da Cunha', 'Pinamonti']) expect(Math.abs(breakdown(P(n), 0.8, {}, u).forma)).toBeLessThanOrEqual(0.3 + 1e-9);
+    expect(breakdown(P('Malen'), 0.8, { forma: -0.2 }, u)).toMatchObject({ forma: -0.2, fonteForma: 'manuale' });
+  });
+  it('i voti delle ultime giornate prevalgono sulla stima stagionale', () => {
+    const u = makeUniverse(BASE_PLAYERS, BASE_ROSE.owners, {}, defaultSettings(sq), { Malen: -0.1 });
+    expect(breakdown(P('Malen'), 0.8, {}, u)).toMatchObject({ forma: -0.2, fonteForma: 'voti' });
   });
 });
