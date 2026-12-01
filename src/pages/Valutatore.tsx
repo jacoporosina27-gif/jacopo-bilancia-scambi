@@ -4,6 +4,7 @@ import { breakdown, itemValue, sideValue, verdict, type Universe } from '../mode
 import type { Item, Side } from '../model/types';
 import { PlayerEditor, adjTags } from '../ui/PlayerEditor';
 import { PlayerExplain, PlayerInfo } from '../ui/PlayerExplain';
+import { History } from '../ui/History';
 import { f0 } from '../ui/format';
 
 type K = 'A' | 'B';
@@ -142,7 +143,7 @@ function SideCard({ k, side, u, teams, otherTeam }: { k: K; side: Side; u: Unive
                   <button className="link" onClick={() => setOpen(open === key ? null : key)}>
                     {open === key ? 'Chiudi correzioni' : 'Correzioni (prestito, infortuni, mercato, ±30%)'}
                   </button>
-                  {open === key && <PlayerEditor p={p} adj={a} />}
+                  {open === key && <><History nome={p.nome} /><PlayerEditor p={p} adj={a} /></>}
                 </div>
                 <div className="v">{f0(v)}</div>
                 <button className="x" onClick={() => remove(i)} aria-label={`Rimuovi ${p.nome}`}>✕</button>

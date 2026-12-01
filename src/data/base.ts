@@ -3,32 +3,37 @@ import listoneCsv from '../../dati/giocatori_serie_a_2026_27.csv?raw';
 import roseCsv from '../../dati/rose_lega.csv?raw';
 import scambiJson from '../../dati/scambi_storici.json';
 import type { Item, Player, Ruolo } from '../model/types';
+import { buildPlayers, titleCase, type FcoRow, type FmRow, type Stats } from '../import/listone';
 
 const num = (x: string | undefined) => (x == null || x === '' ? 0 : Number(x));
 
-/** "MILIK Arek" → "Milik Arek" (per i pochi giocatori senza nome FantaMaster). */
-export function titleCase(s: string): string {
-  return s.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+export { titleCase };
+
+interface CsvSources {
+  fco: FcoRow[];
+  fm: FmRow[];
+  stats: Record<string, Stats>;
 }
 
-export function parseListone(csv: string): Player[] {
+/** Ricava dal listone unificato le due fonti (FCO, FantaMaster) e le statistiche. */
+export function parseListoneSources(csv: string): CsvSources {
   const rows = Papa.parse<Record<string, string>>(csv.trim(), { header: true, skipEmptyLines: true }).data;
-  return rows.map((r) => ({
-    nome: r.nome || titleCase(r.nome_completo),
-    nomeCompleto: r.nome_completo,
-    squadra: r.squadra,
-    ruolo: r.ruolo as Ruolo,
-    trequartista: r.trequartista === 'SI',
-    eta: r.eta ? Number(r.eta) : null,
-    q: num(r.quotazione),
-    qf: num(r.quotazione_fantamaster),
-    fcId: r.fantacalcio_id ?? '',
-    pv: num(r.pv_2026_27),
-    g: num(r.giornate_squadra),
-    fm: num(r.fm_2026_27),
-    ppv: num(r.pv_2025_26),
-    pfm: num(r.fm_2025_26),
-  }));
+  const out: CsvSources = { fco: [], fm: [], stats: {} };
+  for (const r of rows) {
+    const nome = r.nome || titleCase(r.nome_completo);
+    const soloFm = !r.nome_completo;
+    if (!soloFm) out.fco.push({ nomeCompleto: r.nome_completo, squadra: r.squadra, ruolo: r.ruolo as Ruolo, eta: r.eta ? Number(r.eta) : null, q: num(r.quotazione) });
+    if (r.nome) out.fm.push({ nome: r.nome, squadra: r.squadra, ruolo: r.ruolo as Ruolo, qf: num(r.quotazione_fantamaster), trequartista: r.trequartista === 'SI' });
+    out.stats[nome] = {
+      fcId: r.fantacalcio_id ?? '',
+      pv: num(r.pv_2026_27),
+      g: num(r.giornate_squadra),
+      fm: num(r.fm_2026_27),
+      ppv: num(r.pv_2025_26),
+      pfm: num(r.fm_2025_26),
+    };
+  }
+  return out;
 }
 
 export interface Rose {
@@ -49,7 +54,8 @@ export function parseRose(csv: string): Rose {
   return { owners, teams: Object.keys(crediti).sort((a, b) => a.localeCompare(b)), crediti };
 }
 
-export const BASE_PLAYERS: Player[] = parseListone(listoneCsv);
+export const BASE_SOURCES = parseListoneSources(listoneCsv);
+export const BASE_PLAYERS: Player[] = buildPlayers(BASE_SOURCES.fco, BASE_SOURCES.fm, {}, BASE_SOURCES.stats).players;
 export const BASE_ROSE: Rose = parseRose(roseCsv);
 export const BASE_DATE = '2026-12-01';
 

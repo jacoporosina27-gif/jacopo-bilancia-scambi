@@ -121,3 +121,21 @@ tr.detail td { background: var(--bg); }
   .stack tr.detail td::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .needle { transition: none; } }
+.cards3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.cards3 .card { display: flex; flex-direction: column; gap: 4px; }
+.cards3 .card p { margin: 2px 0; }
+.file { position: relative; display: inline-flex; align-items: center; justify-content: center; margin-top: auto; min-height: 44px; border-radius: 10px; background: var(--field); color: #fff; font-weight: 500; cursor: pointer; padding: 8px 14px; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; }
+.file:focus-within { outline: 3px solid var(--acc); outline-offset: 2px; }
+.pending { margin-top: 16px; border-color: var(--acc); }
+.err { color: var(--no); font-weight: 500; }
+.plain { list-style: none; padding: 0; margin: 8px 0; max-height: 420px; overflow-y: auto; }
+.plain li { padding: 6px 0; border-top: 1px solid var(--line); }
+.unm { display: grid; grid-template-columns: 1fr minmax(0, 220px); gap: 8px; align-items: center; }
+.unm select { min-height: 36px; padding: 4px 8px; font-size: 14px; }
+h3 { font-size: 18px; margin: 20px 0 4px; }
+.hist { margin: 6px 0; }
+.histlist { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.histlist span { color: var(--mute); }
+.foot a { color: inherit; }
+table.compact th, table.compact td { padding: 6px 6px; }

@@ -1,14 +1,23 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { BASE_DATE, BASE_PLAYERS, BASE_ROSE, type Rose } from './data/base';
+import { BASE_DATE, BASE_PLAYERS, BASE_ROSE, BASE_SOURCES, type Rose } from './data/base';
+import { buildPlayers, type Aliases, type FcoRow, type FmRow, type MatchResult, type Stats } from './import/listone';
 import { defaultSettings, makeUniverse, type Universe } from './model/model';
 import type { Player, PlayerAdj, Settings, Side } from './model/types';
 
-/** Dati importati (Fase 2). null = dati inclusi nell'app. */
+/** Dati importati. Ogni campo null = dati inclusi nell'app. */
 export interface DataSet {
-  players: Player[];
-  rose: Rose;
-  updatedAt: string;
+  fco: FcoRow[] | null;
+  fm: FmRow[] | null;
+  stats: Record<string, Stats> | null;
+  rose: Rose | null;
+  /** Data dell'ultimo import per fonte (YYYY-MM-DD). */
+  dates: { fco?: string; fm?: string; rose?: string; stats?: string };
 }
+
+/** Storico quotazioni: nome → [data, quotazione, quotazione FM][] */
+export type History = Record<string, [string, number, number][]>;
+
+export const EMPTY_DATA: DataSet = { fco: null, fm: null, stats: null, rose: null, dates: {} };
 
 export interface AppState {
   v: 1;
@@ -17,7 +26,9 @@ export interface AppState {
   trade: { A: Side; B: Side };
   /** Posizioni stimate del pick swap nello scambio storico Pellegrino ↔ Simeone. */
   calSwap: { own: number; other: number };
-  data: DataSet | null;
+  data: DataSet;
+  aliases: Aliases;
+  history: History;
 }
 
 const KEY = 'bilancia-scambi-v1';
@@ -31,7 +42,9 @@ export function initialState(): AppState {
     trade: { A: { team: 'Dorniani', items: [] }, B: { team: 'Rosina Kings', items: [] } },
     // Dorniani 4° → pick 7, Rosina Kings 1° → pick 10
     calSwap: { own: 7, other: 10 },
-    data: null,
+    data: EMPTY_DATA,
+    aliases: {},
+    history: {},
   };
 }
 
@@ -45,6 +58,7 @@ function load(): AppState {
       ...init,
       ...s,
       settings: { ...init.settings, ...s.settings, rel: { ...init.settings.rel, ...s.settings?.rel } },
+      data: { ...EMPTY_DATA, ...(s.data ?? {}) },
     };
   } catch {
     return init;
@@ -80,25 +94,78 @@ export function useApp(): AppState {
 export interface Derived {
   players: Player[];
   rose: Rose;
+  match: MatchResult;
+  /** Data più recente tra gli aggiornamenti. */
   updatedAt: string;
   squadre: string[];
   u: Universe;
 }
 
+export function buildDerived(data: DataSet, aliases: Aliases) {
+  const { players, match } = buildPlayers(data.fco ?? BASE_SOURCES.fco, data.fm ?? BASE_SOURCES.fm, aliases, data.stats ?? BASE_SOURCES.stats);
+  return { players, match };
+}
+
 /** Dati effettivi + universo del modello (ricalcolato quando cambia qualcosa). */
 export function useDerived(): Derived {
   const s = useApp();
+  const built = useMemo(() => buildDerived(s.data, s.aliases), [s.data, s.aliases]);
   return useMemo(() => {
-    const players = s.data?.players ?? BASE_PLAYERS;
-    const rose = s.data?.rose ?? BASE_ROSE;
+    const rose = s.data.rose ?? BASE_ROSE;
+    const dates = Object.values(s.data.dates).filter(Boolean) as string[];
     return {
-      players,
+      players: built.players,
+      match: built.match,
       rose,
-      updatedAt: s.data?.updatedAt ?? BASE_DATE,
-      squadre: squadreDi(players),
-      u: makeUniverse(players, rose.owners, s.adj, s.settings),
+      updatedAt: [BASE_DATE, ...dates].sort().at(-1)!,
+      squadre: squadreDi(built.players),
+      u: makeUniverse(built.players, rose.owners, s.adj, s.settings),
     };
-  }, [s.data, s.adj, s.settings]);
+  }, [built, s.data, s.adj, s.settings]);
+}
+
+export const today = () => new Date().toISOString().slice(0, 10);
+
+/** Aggiunge allo storico le quotazioni attuali dei giocatori (solo se cambiate rispetto all'ultima registrata). */
+export function appendHistory(h: History, players: Player[], date: string): History {
+  const out: History = { ...h };
+  const base = new Map(BASE_PLAYERS.map((p) => [p.nome, p]));
+  for (const p of players) {
+    const prev = out[p.nome] ?? [];
+    const b = base.get(p.nome);
+    const last = prev.at(-1) ?? (b ? [BASE_DATE, b.q, b.qf] : undefined);
+    if (last && last[1] === p.q && last[2] === p.qf) continue;
+    const seeded = prev.length || !b ? prev : [[BASE_DATE, b.q, b.qf] as [string, number, number]];
+    out[p.nome] = [...seeded.filter((e) => e[0] !== date), [date, p.q, p.qf]];
+  }
+  return out;
+}
+
+/** Storico completo di un giocatore (con il punto iniziale dei dati inclusi). */
+export function historyOf(h: History, nome: string): [string, number, number][] {
+  const e = h[nome];
+  if (e?.length) return e;
+  const b = BASE_PLAYERS.find((p) => p.nome === nome);
+  return b ? [[BASE_DATE, b.q, b.qf]] : [];
+}
+
+/** Applica nuovi dati importati e registra lo storico. */
+export function applyData(patch: Partial<Omit<DataSet, 'dates'>>, source: keyof DataSet['dates'], date = today()) {
+  setState((s) => {
+    const data: DataSet = { ...s.data, ...patch, dates: { ...s.data.dates, [source]: date } };
+    const { players } = buildDerived(data, s.aliases);
+    const history = source === 'fco' || source === 'fm' ? appendHistory(s.history, players, date) : s.history;
+    return { ...s, data, history };
+  });
+}
+
+export function setAlias(fmNome: string, fcoNome: string | null) {
+  setState((s) => {
+    const aliases = { ...s.aliases };
+    if (fcoNome) aliases[fmNome] = fcoNome;
+    else delete aliases[fmNome];
+    return { ...s, aliases };
+  });
 }
 
 export function setAdj(nome: string, patch: Partial<PlayerAdj>) {

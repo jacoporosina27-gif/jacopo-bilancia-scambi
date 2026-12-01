@@ -4,6 +4,7 @@ import type { Universe } from '../model/model';
 import { breakdown } from '../model/model';
 import { PlayerEditor, adjTags } from './PlayerEditor';
 import { PlayerExplain } from './PlayerExplain';
+import { History } from './History';
 import { f0, pct } from './format';
 
 export interface Row {
@@ -48,6 +49,7 @@ export function PlayerTable({ rows, u, d, showOwner }: { rows: Row[]; u: Univers
                 {isOpen && b && (
                   <tr className="detail"><td colSpan={showOwner ? 11 : 10}>
                     <PlayerExplain p={p} b={b} S={u.S} />
+                    <History nome={p.nome} />
                     <PlayerEditor p={p} adj={a} />
                   </td></tr>
                 )}

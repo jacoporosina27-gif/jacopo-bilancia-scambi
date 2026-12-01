@@ -12,6 +12,12 @@ Gira tutta nel browser, senza server: pesi, correzioni e rose restano salvati ne
 - **Taratura**: i 6 scambi storici con il giudizio del modello, che si aggiorna muovendo i pesi.
 - **Rose**: classifica delle rose per valore e dettaglio giocatore per giocatore.
 - **Svincolati**: classifica per valore; i primi 20 corrispondono al valore delle pick 1–20.
+- **Aggiorna dati**: carica i file nuovi, vedi l'anteprima delle differenze e conferma.
+  - Listone Fantacalcio-Online (`.xlsx`): età e quotazione.
+  - Quotazioni FantaMaster (`.pdf` esportato da FantaMaster, oppure `.csv`/`.xlsx` con colonne Nome, Squadra, Ruolo, Quotazione): ruoli, squadra e valore di svincolo.
+  - Rose della lega (`.xlsx` esportato dall'app della lega).
+  - Abbinamento nomi tra le due fonti (squadra + cognome, iniziale per gli omonimi); i giocatori rimasti senza coppia si abbinano a mano e restano salvati come alias.
+  - Ogni import delle quotazioni finisce nello storico, visibile nella scheda del giocatore (pagine Rose, Svincolati e Scambio → Correzioni).
 
 ## Comandi
 Serve [Node.js](https://nodejs.org) 20 o più recente.
@@ -42,6 +48,7 @@ In alternativa trascina la cartella `dist/` su app.netlify.com/drop.
 | `src/model/model.ts` | Il modello (curva età, permanenza, statistiche, valore, pick, verdetto) |
 | `src/model/model.test.ts` | Test: scambi storici uguali al prototipo, Martinez L, proprietà del modello |
 | `src/data/base.ts` | Lettura dei CSV/JSON in `dati/`, i dati inclusi nell'app |
+| `src/import/` | Lettura dei file (Excel, PDF) e abbinamento dei nomi, con i test sui file in `dati/fonti/` |
 | `src/store.ts` | Stato dell'app e salvataggio nel browser (`localStorage`) |
 | `src/pages/` | Le pagine |
 | `dati/` | Listone, rose, scambi storici e file sorgente originali |
