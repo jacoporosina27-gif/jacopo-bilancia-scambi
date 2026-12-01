@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { assignPlayer, toggleFuori, undoRose, useApp, useDerived } from '../store';
+import { assignPlayer, pickTable, setState, toggleFuori, undoRose, useApp, useDerived } from '../store';
+import { pickValue } from '../model/model';
 import { freeAgents } from '../model/model';
 import { MAX_FUORI } from '../data/base';
 import { value } from '../model/model';
@@ -24,8 +25,9 @@ import { PlayerTable } from '../ui/PlayerTable';
 import { f0 } from '../ui/format';
 
 export function Rose() {
-  const { settings: S, roseUndo } = useApp();
-  const { u, rose } = useDerived();
+  const { settings: S, roseUndo, pickOwners } = useApp();
+  const { u, rose, classifica } = useDerived();
+  const picks = pickTable(classifica, pickOwners);
   const [msg, setMsg] = useState('');
   const [nuovo, setNuovo] = useState('');
   const d = (S.dA + S.dB) / 2;
@@ -62,12 +64,42 @@ export function Rose() {
           </table>
         </div>
         <p className="hint">Valori calcolati con lo sconto medio tra squadra A e B ({d.toFixed(2)}).</p>
+        <details className="box" style={{ marginTop: 16 }}>
+          <summary>Tutte le pick del draft di settembre</summary>
+          <p className="hint">Ordine inverso alla classifica attuale (a parità conta il totale fantapunti); il numero diventa definitivo a fine stagione. Le pick cedute con “Applica scambio” cambiano proprietario qui; puoi anche correggerle a mano.</p>
+          <div className="scroll">
+            <table className="compact">
+              <thead><tr><th className="num">Pick</th><th>Giro</th><th>Spetta a</th><th>Ora di</th></tr></thead>
+              <tbody>
+                {picks.map((p) => (
+                  <tr key={p.n}>
+                    <td className="num">{p.n}</td><td>{p.giro}°</td><td>{p.origine}</td>
+                    <td>
+                      <select aria-label={`Proprietario pick ${p.n}`} value={p.owner} style={{ minHeight: 34, padding: '2px 8px' }}
+                        onChange={(e) => setState((s) => ({ ...s, pickOwners: { ...s.pickOwners, [p.n]: e.target.value } }))}>
+                        {rose.teams.map((t) => <option key={t}>{t}</option>)}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
         <h2 style={{ marginTop: 28 }}>Rosa</h2>
         <label htmlFor="rs">Squadra</label>
         <select id="rs" value={team} onChange={(e) => setTeam(e.target.value)} style={{ maxWidth: 420 }}>
           {rose.teams.map((t) => <option key={t}>{t}</option>)}
         </select>
         <RoleCount rows={rows.map((r) => r.p)} fuori={rose.fuori ?? {}} />
+        <p className="s">
+          Pick del draft di settembre (ordine dalla classifica attuale):{' '}
+          {picks.filter((p) => p.owner === team).map((p) => (
+            <span key={p.n} className="tag">n° {p.n}{p.origine !== team ? ` (da ${p.origine})` : ''} · {Math.round(pickValue(u, p.n, d))} pt</span>
+          ))}
+          {picks.filter((p) => p.owner === team).length === 0 && ' nessuna'}
+          {picks.filter((p) => p.origine === team && p.owner !== team).map((p) => <span key={p.n} className="tag">n° {p.n} ceduta a {p.owner}</span>)}
+        </p>
         <div className="row" style={{ maxWidth: 720 }}>
           <div>
             <label htmlFor="add-p">Aggiungi un giocatore (draft, asta, svincolati)</label>

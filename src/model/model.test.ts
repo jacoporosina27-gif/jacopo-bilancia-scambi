@@ -126,3 +126,17 @@ describe('modificatore difesa', () => {
     expect(ok.length).toBe(4);
   });
 });
+
+describe('valori delle rose (foglio Valori_rose, senza modificatore)', () => {
+  it('totali per squadra ±2', () => {
+    const atteso: Record<string, number> = {
+      'Rosina Kings': 1344, Dorniani: 1273, 'Municipio 6': 1207, 'F.C. Plantera esce solo di sera': 1154, 'S.S. Internationale Clique': 1101,
+      Crimonese: 1041, 'CAMERA A FABRE-GAS': 1029, 'U.S.popi popi': 999, 'Tac fc': 966, 'MAINZ NA GIOIA': 942,
+    };
+    const u = uni();
+    for (const [t, v] of Object.entries(atteso)) {
+      const tot = BASE_PLAYERS.filter((p) => BASE_ROSE.owners[p.nome] === t).reduce((s, p) => s + value(p, 0.8, {}, u), 0);
+      expect(Math.abs(tot - v), t).toBeLessThanOrEqual(2);
+    }
+  });
+});

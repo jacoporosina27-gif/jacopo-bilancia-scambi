@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { applyTrade, setState, undoRose, useApp, useDerived } from '../store';
+import { applyTrade, pickTable, setState, undoRose, useApp, useDerived } from '../store';
 import type { TradeStorico } from '../data/base';
 import { buildSimInput } from '../sim/input';
 import { runSim } from '../sim/useSim';
@@ -65,7 +65,9 @@ export function Valutatore() {
 }
 
 function SideCard({ k, side, u, teams, otherTeam }: { k: K; side: Side; u: Universe; teams: string[]; otherTeam: string }) {
-  const { settings: S } = useApp();
+  const { settings: S, pickOwners } = useApp();
+  const { classifica } = useDerived();
+  const picks = pickTable(classifica, pickOwners);
   const dRecv = k === 'A' ? S.dB : S.dA;
   const [g, setG] = useState('');
   const [pick, setPick] = useState(1);
@@ -102,7 +104,7 @@ function SideCard({ k, side, u, teams, otherTeam }: { k: K; side: Side; u: Unive
           <div>
             <label htmlFor={`p${k}`}>Cede la pick (draft di settembre)</label>
             <select id={`p${k}`} value={pick} onChange={(e) => setPick(+e.target.value)}>
-              {Array.from({ length: 20 }, (_, i) => <option key={i} value={i + 1}>{i + 1}{i < 10 ? ' (1° giro)' : ' (2° giro)'}</option>)}
+              {picks.map((p) => <option key={p.n} value={p.n}>{p.n} ({p.giro}° giro){p.owner === side.team ? ' · sua' : ` · ora di ${p.owner}`}</option>)}
             </select>
           </div>
           <button onClick={() => add({ t: 'p', n: pick })}>Aggiungi pick</button>
@@ -191,16 +193,16 @@ function ApplyBar() {
       {(nA > 0 || nB > 0) && (
         confirm ? (
           <>
-            <span className="amsg">Sposto {giocatori} giocatori tra {trade.A.team} e {trade.B.team}. Confermi?</span>
+            <span className="amsg">Sposto {giocatori} giocatori (e le pick) tra {trade.A.team} e {trade.B.team}. Confermi?</span>
             <button className="go" onClick={() => {
               const altro = nA + nB - giocatori;
               applyTrade(); setConfirm(false);
-              setMsg(`Fatto: ${giocatori} giocatori spostati.` + (altro ? ' Pick e crediti sono annotati nel registro degli scambi.' : ''));
+              setMsg(`Fatto: ${giocatori} giocatori spostati.` + (altro ? ' Le pick cambiano proprietario (pagina Rose); crediti e pick swap sono nel registro degli scambi.' : ''));
             }}>Sì, applica</button>
             <button className="ghost" onClick={() => setConfirm(false)}>No</button>
           </>
         ) : (
-          <button className="go" disabled={!giocatori} title={giocatori ? '' : 'Nessun giocatore da spostare'} onClick={() => { setConfirm(true); setMsg(''); }}>Applica scambio alle rose</button>
+          <button className="go" disabled={!giocatori && !trade.A.items.concat(trade.B.items).some((i) => i.t === 'p')} onClick={() => { setConfirm(true); setMsg(''); }}>Applica scambio alle rose</button>
         )
       )}
       {lastTrade && <button className="ghost" onClick={() => { undoRose(); setMsg(`Annullato: ${lastTrade}`); }}>Annulla ultimo scambio</button>}

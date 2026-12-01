@@ -42,7 +42,9 @@ export interface AppState {
   /** Scambi di taratura (null = quelli pubblicati). */
   taratura: TradeStorico[] | null;
   /** Rose prima delle ultime modifiche, per annullare (la più recente in fondo). */
-  roseUndo: { rose: Rose; label: string }[];
+  roseUndo: { rose: Rose; label: string; picks?: Record<number, string> }[];
+  /** Pick del draft di settembre passate di mano: numero pick → squadra che la possiede. */
+  pickOwners: Record<number, string>;
   /** Registro degli scambi applicati (anche pick e crediti, che non stanno nelle rose). */
   registro: { data: string; teamA: string; teamB: string; itemsA: Item[]; itemsB: Item[] }[];
 }
@@ -80,6 +82,7 @@ export function initialState(): AppState {
     taratura: L.taratura,
     roseUndo: [],
     registro: [],
+    pickOwners: {},
   };
 }
 
@@ -302,7 +305,7 @@ function changeRose(label: string, fn: (r: Rose) => Rose, extra: (s: AppState) =
       ...s,
       ...extra(s),
       data: { ...s.data, rose: after, dates: { ...s.data.dates, rose: today() } },
-      roseUndo: [...s.roseUndo.slice(-19), { rose: before, label }],
+      roseUndo: [...s.roseUndo.slice(-19), { rose: before, label, picks: s.pickOwners }],
     };
   });
 }
@@ -317,6 +320,11 @@ export function applyTrade() {
     for (const i of gb) { r.owners[i.n] = trade.A.team; delete r.fuori![i.n]; }
     return r;
   }, (s) => ({
+    pickOwners: {
+      ...s.pickOwners,
+      ...Object.fromEntries(trade.A.items.filter((i) => i.t === 'p').map((i) => [i.n, trade.B.team])),
+      ...Object.fromEntries(trade.B.items.filter((i) => i.t === 'p').map((i) => [i.n, trade.A.team])),
+    },
     registro: [...s.registro, { data: today(), teamA: trade.A.team, teamB: trade.B.team, itemsA: trade.A.items, itemsB: trade.B.items }],
     trade: { A: { ...s.trade.A, items: [] }, B: { ...s.trade.B, items: [] } },
   }));
@@ -330,6 +338,7 @@ export function undoRose() {
     return {
       ...s,
       data: { ...s.data, rose: last.rose },
+      pickOwners: last.picks ?? s.pickOwners,
       roseUndo: s.roseUndo.slice(0, -1),
       registro: isTrade ? s.registro.slice(0, -1) : s.registro,
     };
@@ -368,4 +377,34 @@ export function staleSources(s: AppState): string[] {
 
 export function adoptPublishedData() {
   setState((s) => ({ ...s, data: { ...EMPTY_DATA, voti: s.data.voti, dates: s.data.dates.voti ? { voti: s.data.dates.voti } : {} }, roseUndo: [] }));
+}
+
+// ---------------------------------------------------------------------------
+// Pick del draft di settembre
+// ---------------------------------------------------------------------------
+
+/**
+ * Ordine del draft dalla classifica (inverso: l'ultima sceglie per prima; a parità di punti
+ * conta il totale fantapunti). Pick 1–10 primo giro, 11–20 secondo giro, stesso ordine.
+ */
+export function draftOrder(classifica: RigaClassifica[]): string[] {
+  return [...classifica].sort((a, b) => a.punti - b.punti || a.fantapunti - b.fantapunti).map((r) => r.squadra);
+}
+
+export interface PickInfo {
+  n: number;
+  giro: number;
+  /** squadra a cui spetta in base alla classifica */
+  origine: string;
+  /** squadra che la possiede ora */
+  owner: string;
+}
+
+export function pickTable(classifica: RigaClassifica[], owners: Record<number, string>): PickInfo[] {
+  const order = draftOrder(classifica);
+  const n = order.length;
+  return Array.from({ length: 2 * n }, (_, i) => {
+    const origine = order[i % n];
+    return { n: i + 1, giro: i < n ? 1 : 2, origine, owner: owners[i + 1] ?? origine };
+  });
 }

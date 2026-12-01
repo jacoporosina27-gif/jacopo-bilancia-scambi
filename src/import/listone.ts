@@ -46,7 +46,7 @@ export const DEFAULT_ALIASES: Aliases = {
 
 /** minuscole, senza accenti, apostrofi, punti, trattini e spazi */
 export const norm = (s: string) =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s'’`.\-]/g, '');
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\s'’`.-]/g, '');
 
 const tokens = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’`.]/g, '').split(/[\s-]+/).filter(Boolean);

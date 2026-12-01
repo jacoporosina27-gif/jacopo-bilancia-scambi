@@ -14,16 +14,15 @@ export function Taratura() {
     // Scambio pubblicato Pellegrino ↔ Simeone: Rosina Kings cede anche un pick swap a Dorniani
     taratura == null && i === 5 ? { ...t, itemsA: [...t.itemsA, { t: 'swap' as const, own: calSwap.own, other: calSwap.other }] } : t,
   );
-  let ok = 0;
   const rows = trades.map((t) => {
     const va = sideValue(u, t.itemsA, S.dB);
     const vb = sideValue(u, t.itemsB, S.dA);
     const v = verdict(va, vb, t.teamA, t.teamB);
     // confronto con il giudizio della lega: "equo" → entro il 20%; "a favore di X" → il modello deve favorire X
     const good = t.giudizio.startsWith('a favore di ') ? v.favorite === t.giudizio.slice(12) : Math.abs(v.s) < 0.2;
-    if (good) ok++;
     return { t, va, vb, v, good };
   });
+  const ok = rows.filter((r) => r.good).length;
   return (
     <section className="band">
       <div className="wrap">
