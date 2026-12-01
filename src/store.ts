@@ -28,8 +28,12 @@ export type History = Record<string, [string, number, number][]>;
 
 export const EMPTY_DATA: DataSet = { fco: null, fm: null, stats: null, rose: null, statsPrev: null, voti: {}, classifica: null, calendario: null, dates: {} };
 
+/** Versione dei pesi del modello: quando cambia, i pesi salvati nel browser tornano ai nuovi default della lega. */
+export const SETTINGS_VER = 3;
+
 export interface AppState {
   v: 1;
+  settingsVer?: number;
   settings: Settings;
   adj: Record<string, PlayerAdj>;
   trade: { A: Side; B: Side };
@@ -70,6 +74,7 @@ export function initialState(): AppState {
   const L = leagueDefaults();
   return {
     v: 1,
+    settingsVer: SETTINGS_VER,
     settings: L.settings,
     adj: L.adj,
     trade: { A: { team: 'Dorniani', items: [] }, B: { team: 'Rosina Kings', items: [] } },
@@ -95,7 +100,11 @@ function load(): AppState {
     return {
       ...init,
       ...s,
-      settings: { ...init.settings, ...s.settings, rel: { ...init.settings.rel, ...s.settings?.rel } },
+      // pesi di una versione precedente del modello: si riparte dai nuovi default (il rischio retrocessione resta)
+      settings: s.settingsVer === SETTINGS_VER
+        ? { ...init.settings, ...s.settings, rel: { ...init.settings.rel, ...s.settings?.rel } }
+        : { ...init.settings, rel: { ...init.settings.rel, ...s.settings?.rel } },
+      settingsVer: SETTINGS_VER,
       data: { ...EMPTY_DATA, ...(s.data ?? {}) },
       regole: { ...init.regole, ...(s.regole ?? {}) },
     };
